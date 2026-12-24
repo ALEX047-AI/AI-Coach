@@ -14,15 +14,13 @@ jobs:
           git init -q --bare "$env:TEMP\a.git"
           git init -q --bare --object-format=sha256 "$env:TEMP\b.git"
           git clone -q "$env:TEMP\b.git" "$env:TEMP\w"; cd "$env:TEMP\w"; Set-Content README.md old; Set-Content extra.txt x; git add .; git -c user.name=x -c user.email=x@x commit -qm Initial; git push -q origin HEAD:main; git -C "$env:TEMP\b.git" symbolic-ref HEAD refs/heads/main
-          cd "$env:GITHUB_WORKSPACE\отправка"
-          .\send.ps1 -Target team -Url "$env:TEMP\a.git" -Yes
-          "код $LASTEXITCODE"
-          cmd /c "echo.| 2_Отправить_комиссии.cmd < NUL"
       - shell: bash
         if: always()
         run: |
           cd отправка; export T=$(cygpath "$TEMP")
-          cat настройки.txt
+          powershell -NoProfile -ExecutionPolicy Bypass -File send.ps1 -Target team -Url "$(cygpath -m "$TEMP")/a.git" -Yes; echo "код $?"
+          grep репоз настройки.txt; git -C "$T/a.git" symbolic-ref HEAD refs/heads/main
+          printf '\n\n\n' | cmd //c 1_Отправить_команде.cmd; echo "cmd $?"
           sed -i "s|^репозиторий_комиссии =.*|репозиторий_комиссии = $(cygpath -m "$TEMP")/b.git|" настройки.txt
           powershell -NoProfile -ExecutionPolicy Bypass -File send.ps1 -Target commission -Yes; echo "код $?"
           echo новое >> репозиторий_комиссии/CHANGELOG.md
