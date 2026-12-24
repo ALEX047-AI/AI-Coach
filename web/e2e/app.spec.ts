@@ -289,6 +289,7 @@ test("редактор полигона: снаряд, размер, отмен�
   await button(page, "Отменить действие").click();
   await button(page, "Дублировать").click();
   await expect(page.getByText("10 станций").or(page.getByText("2 станции"))).toBeVisible();
+  await height.focus(); // клавиши работают и тогда, когда фокус остался на ползунке
   await page.keyboard.press("Delete");
   await expect(page.getByText("1 станция")).toBeVisible();
   await page.getByLabel("Название полигона").fill("Двор");

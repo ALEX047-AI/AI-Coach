@@ -46,8 +46,8 @@ export class Yard {
     void loadBody().then((g) => {
       if (this.gone) return;
       this.body = new Body(g, { base: "#d7b59a", wear: "#262a3c", shirt: "#c8ff4d" });
+      this.body.root.visible = Boolean(this.place(1));
       this.viewer.scene.add(this.body.root);
-      this.place(1);
     }).catch((e: unknown) => console.warn(e));
   }
   private gone = false;
@@ -127,6 +127,7 @@ export class Yard {
     const s = this.shot();
     this.body.pose(s.joints);
     const root = this.body.root;
+    root.visible = true;
     root.position.lerp(s.position, Math.min(1, sharp * 3));
     root.rotation.y += Math.atan2(Math.sin(s.heading - root.rotation.y), Math.cos(s.heading - root.rotation.y)) * sharp;
     return s;

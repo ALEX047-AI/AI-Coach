@@ -193,6 +193,8 @@ export class Trainer {
       this.demoLast = now;
       pose = this.demoFrame!(this.exercise.id, this.demoTime);
     } else {
+      // Кадр рисуется до распознавания: на медленном устройстве видео успело бы уйти вперёд, и скелет отставал бы от тела.
+      if (this.canvas) fitCanvas(this.canvas, size.width, size.height).drawImage(this.video, 0, 0, size.width, size.height);
       try {
         pose = this.detector!.detect(this.video, now, size.width, size.height);
       } catch (e) {
@@ -212,9 +214,7 @@ export class Trainer {
   private paint(pose: PoseFrame, { width, height }: { width: number; height: number }): void {
     if (!this.canvas) return;
     if (this.demo) return this.paintDemo(this.canvas, pose);
-    const c = fitCanvas(this.canvas, width, height);
-    c.drawImage(this.video, 0, 0, width, height);
-    drawPose(c, pose, width, height);
+    drawPose(this.canvas.getContext("2d")!, pose, width, height);
   }
 
   /** Плоская схема под трёхмерной фигурой: видна, если браузер не даёт WebGL. */

@@ -1,5 +1,5 @@
 /** Полигон: готовые трассы, свои площадки и трёхмерный редактор. */
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { EXERCISES, getExercise } from "../../core/catalog";
 import {
   check, clamp, type Course, emptyCourse, type Item, isHoldId, type KindId, kindOf, KINDS, LIGHTS, LIMITS, makeItem, PRESETS, route, type SizeKey, snap, stations, SURFACES, validCourse,
@@ -230,9 +230,11 @@ export function CourseScreen({ id }: { id: string }) {
     if (ready) go("run", ready.id);
   };
   const keys = (e: KeyboardEvent): void => {
-    const tag = (e.target as HTMLElement).tagName;
-    if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || playing) return;
+    const at = e.target as HTMLElement;
     const key = e.key.toLowerCase();
+    // После ползунка фокус остаётся на нём: стрелки принадлежат ему, остальные клавиши — полигону.
+    const slider = at instanceof HTMLInputElement && at.type === "range";
+    if (playing || (slider ? key.startsWith("arrow") : ["INPUT", "SELECT", "TEXTAREA"].includes(at.tagName))) return;
     const act = (fn: () => void): void => {
       e.preventDefault();
       fn();
@@ -247,7 +249,7 @@ export function CourseScreen({ id }: { id: string }) {
     else if (e.code === "KeyR") act(() => change({ turn: (item.turn + 15) % 360 }));
     else if (key === "escape") setSelected(null);
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
   });

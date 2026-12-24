@@ -17,6 +17,10 @@ if (!device) throw new Error("устройство не найдено");
 device.setDefaultTimeout(120_000);
 console.log(`Android ${String(adb("shell", "getprop", "ro.build.version.release")).trim()}, ${device.model()}`);
 
+// Рабочий стол медленного эмулятора «не отвечает», и окно системы закрывает экран. Своё зависание проверяется в конце по журналу.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
+adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS");
+adb("logcat", "-c");
 adb("shell", "pm", "clear", APP);
 adb("shell", "pm", "grant", APP, "android.permission.CAMERA");
 adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
@@ -59,7 +63,7 @@ await page.waitForTimeout(2500);
 await shot("05-body");
 await open("course/ready-obstacles", "Полоса препятствий");
 await expect(page.getByRole("button", { name: "Пройти" })).toBeEnabled();
-await page.waitForTimeout(2500);
+await page.waitForTimeout(8000); // процессор эмулятора рисует первый кадр полигона несколько секунд
 await shot("05-arena");
 
 // Камера: система отдала кадры, модель внутри приложения их обработала и назвала состояние наблюдения.
@@ -89,7 +93,8 @@ if (movie) {
 await open("exercises", "Упражнения");
 await open("exercise/squat", "Приседания");
 adb("shell", "input", "keyevent", "KEYCODE_BACK");
-await expect(page.locator("h1")).toHaveText("Упражнения");
+await expect(page.locator("h1")).toHaveText("Упражнения", { timeout: 30_000 });
+expect(String(adb("logcat", "-d", "-b", "all")).split("\n").filter((x) => x.includes(`ANR in ${APP}`) || (x.includes("am_anr") && x.includes(APP)))).toEqual([]);
 expect(problems).toEqual([]);
 console.log("Все проверки прошли");
 await device.close();
