@@ -81,7 +81,7 @@ jobs:
       - name: Снимки в журнал
         if: always()
         shell: bash
-        run: scripts/ci_shots.sh shots 1000
+        run: pip install --quiet opencv-python-headless || true; scripts/ci_shots.sh shots 1000
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true # место для файлов в организации может закончиться

@@ -166,7 +166,7 @@
   "Приватность": "Privacy",
   "Кадры камеры обрабатываются на устройстве, не записываются и не отправляются.": "Camera frames are processed on the device. They are not recorded or sent.",
   "Учётной записи, рекламы и сбора статистики нет.": "There is no account, no advertising and no usage tracking.",
-  "История хранится только на этом устройстве, поэтому делайте копию. Трёхмерные записи подходов в копию не входят.": "History is kept on this device only, so make a backup. 3D recordings of sets are not included in it.",
+  "История хранится только на этом устройстве, поэтому делайте копию. Трёхмерные записи подходов (движение точек тела без изображения) в копию не входят.": "History is kept on this device only, so make a backup. 3D recordings of sets (the movement of body points, no picture) are not included in it.",
   "Данные": "Data",
   "Сохранить копию": "Save a backup",
   "Восстановить из копии": "Restore a backup",

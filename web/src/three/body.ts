@@ -1,6 +1,6 @@
 /** Фигура человека: сетка с костями, подсветка мышц и разборка на части. Видеокарта считает всё, кроме поворотов костей. */
 import {
-  Bone, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
+  Bone, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
   type Object3D, Skeleton, SkinnedMesh, SphereGeometry, Vector3, type Intersection,
 } from "three";
 import { BODY, BONES, type Joints, type Piece, retarget } from "./rig";
@@ -8,17 +8,14 @@ import { BODY, BONES, type Joints, type Piece, retarget } from "./rig";
 const MAX_PIECES = 40;
 /** Форма рисуется по высоте точки в исходной позе; подсвеченные мышцы видны поверх неё. */
 const CLOTHES = `#include <color_fragment>
-if (apart > 0.02 && vInside < 0.5) discard;
 float body = 1.0 - step(0.215, abs(vRest.x));
 float shorts = body * smoothstep(0.700, 0.703, vRest.y) * (1.0 - smoothstep(1.040, 1.043, vRest.y));
 float shoes = 1.0 - smoothstep(0.085, 0.088, vRest.y);
 float strap = 1.0 - smoothstep(0.018, 0.020, abs(abs(vRest.x) - 0.105));
 float top = body * smoothstep(1.040, 1.043, vRest.y) * (1.0 - smoothstep(1.335, 1.337, vRest.y + 1.6 * vRest.x * vRest.x)) + strap * step(1.30, vRest.y) * (1.0 - step(1.60, vRest.y));
 vec3 paint = apart > 0.02 ? skin : mix(mix(skin, shirt, min(1.0, top)), wear, max(shorts, shoes));
-// К краю мышцы подсветка плавно сходит на нет: граница не повторяет зубцы сетки.
-float lit = pieceGlow[vPiece] == 0.0 ? 0.0 : (apart > 0.02 ? 1.0 : smoothstep(0.0, 0.75, vInside));
-paint = mix(paint, pieceColor[vPiece], lit);
-diffuseColor.rgb *= gl_FrontFacing ? paint : paint * 0.35;`;
+if (pieceGlow[vPiece] > 0.0) paint = pieceColor[vPiece];
+diffuseColor.rgb *= paint * (1.0 - 0.45 * vInner);`;
 let loading: Promise<BufferGeometry> | null = null;
 
 /** Файл собирает scripts/build_body.py: точки, нормали, веса костей, номер части, треугольники. */
@@ -39,29 +36,70 @@ export function decodeBody(data: ArrayBuffer): BufferGeometry {
   const piece = take((o) => new Uint8Array(data, o, n), n);
   at += at % 2;
   const index = new Uint16Array(data, at, m * 3);
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(Float32Array.from(points, (v) => v / BODY.scale), 3));
-  g.setAttribute("normal", new BufferAttribute(Float32Array.from(normals, (v) => v / 127), 3));
-  g.setAttribute("skinIndex", new BufferAttribute(new Uint16Array(joints), 4));
-  g.setAttribute("skinWeight", new BufferAttribute(Float32Array.from(weights, (v) => v / 255), 4));
-  g.setAttribute("piece", new BufferAttribute(Float32Array.from(piece), 1));
-  g.setAttribute("inside", new BufferAttribute(insideOf(points, piece), 1));
-  g.setIndex(new BufferAttribute(index, 1));
-  return g;
+  return thicken({
+    position: Float32Array.from(points, (v) => v / BODY.scale),
+    normal: Float32Array.from(normals, (v) => v / 127),
+    skinIndex: Float32Array.from(joints),
+    skinWeight: Float32Array.from(weights, (v) => v / 255),
+    piece: Float32Array.from(piece),
+  }, index);
 }
 
-/** 0 — точка на границе частей, 1 — внутри. По этой величине край разобранной части обрезается ровно. */
-function insideOf(points: Int16Array, piece: Uint8Array): Float32Array {
-  const first = new Map<string, number>();
-  const border = new Set<string>();
-  const keys = Array.from(piece, (p, i) => {
-    const key = `${points[i * 3]},${points[i * 3 + 1]},${points[i * 3 + 2]}`;
-    const other = first.get(key);
-    if (other === undefined) first.set(key, p);
-    else if (other !== p) border.add(key);
-    return key;
-  });
-  return Float32Array.from(keys, (k) => (border.has(k) ? 0 : 1));
+/** Толщина частей разобранной фигуры, м. */
+const THICK = 0.008;
+const SIZE = { position: 3, normal: 3, skinIndex: 4, skinWeight: 4, piece: 1, inner: 1 } as const;
+
+/**
+ * Каждая часть получает внутреннюю поверхность и торцы, поэтому в разобранном виде это объёмная деталь, а не тонкая оболочка.
+ * Сначала в списке идут наружные треугольники: целой фигуре хватает их (userData.outer).
+ */
+function thicken(skin: Record<Exclude<keyof typeof SIZE, "inner">, Float32Array>, outer: Uint16Array): BufferGeometry {
+  const n = skin.piece.length;
+  const edges = new Map<number, [number, number]>();
+  for (let i = 0; i < outer.length; i += 3) {
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [outer[i + k]!, outer[i + ((k + 1) % 3)]!];
+      if (!edges.delete(b * n + a)) edges.set(a * n + b, [a, b]);
+    }
+  }
+  const total = 2 * n + 4 * edges.size;
+  const out = Object.fromEntries(Object.entries(SIZE).map(([k, size]) => [k, new Float32Array(total * size)])) as Record<keyof typeof SIZE, Float32Array>;
+  const point = new Vector3();
+  const up = new Vector3();
+  const side = new Vector3();
+  const next = new Vector3();
+  const put = (at: number, from: number, depth: number, normal: Vector3): void => {
+    up.fromArray(skin.normal, from * 3);
+    point.fromArray(skin.position, from * 3).addScaledVector(up, -depth).toArray(out.position, at * 3);
+    normal.toArray(out.normal, at * 3);
+    for (const k of ["skinIndex", "skinWeight"] as const) out[k].set(skin[k].subarray(from * 4, from * 4 + 4), at * 4);
+    out.piece[at] = skin.piece[from]!;
+    out.inner[at] = depth ? 1 : 0;
+  };
+  for (let i = 0; i < n; i++) {
+    put(i, i, 0, next.fromArray(skin.normal, i * 3));
+    put(n + i, i, THICK, next.fromArray(skin.normal, i * 3).negate());
+  }
+  const index = new Uint32Array(outer.length * 2 + edges.size * 6);
+  index.set(outer);
+  for (let i = 0; i < outer.length; i += 3) index.set([n + outer[i]!, n + outer[i + 2]!, n + outer[i + 1]!], outer.length + i);
+  let [v, f] = [2 * n, outer.length * 2];
+  for (const [a, b] of edges.values()) {
+    up.fromArray(skin.normal, a * 3);
+    side.fromArray(skin.position, b * 3).sub(next.fromArray(skin.position, a * 3)).cross(up).normalize();
+    put(v, a, 0, side);
+    put(v + 1, b, 0, side);
+    put(v + 2, b, THICK, side);
+    put(v + 3, a, THICK, side);
+    index.set([v, v + 2, v + 1, v, v + 3, v + 2], f);
+    v += 4;
+    f += 6;
+  }
+  const g = new BufferGeometry();
+  for (const [name, size] of Object.entries(SIZE)) g.setAttribute(name, new BufferAttribute(out[name as keyof typeof SIZE], size));
+  g.setIndex(new BufferAttribute(index, 1));
+  g.userData.outer = outer.length;
+  return g;
 }
 
 export function loadBody(): Promise<BufferGeometry> {
@@ -104,20 +142,25 @@ export class Body {
     this.material = new MeshPhysicalMaterial({
       roughness: 0.62 - 0.25 * (look.gloss ?? 0.3), metalness: 0.05, clearcoat: 0.25 * (look.gloss ?? 0.3), clearcoatRoughness: 0.5,
       sheen: 0.4, sheenRoughness: 0.6, sheenColor: new Color("#8f9bff"),
-      transparent: (look.opacity ?? 1) < 1, opacity: look.opacity ?? 1, side: DoubleSide,
+      transparent: (look.opacity ?? 1) < 1, opacity: look.opacity ?? 1,
     });
     this.material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>\nattribute float piece;\nattribute float inside;\nvarying float vInside;\nvarying vec3 vRest;\nuniform vec3 pieceShift[${MAX_PIECES}];\nflat varying int vPiece;`)
-        .replace("#include <begin_vertex>", "vPiece = int(piece + 0.5);\nvInside = inside;\nvRest = position;\nvec3 transformed = position + pieceShift[vPiece];");
+        .replace("#include <common>", `#include <common>\nattribute float piece;\nattribute float inner;\nvarying float vInner;\nvarying vec3 vRest;\nuniform vec3 pieceShift[${MAX_PIECES}];\nflat varying int vPiece;`)
+        .replace("#include <begin_vertex>", "vPiece = int(piece + 0.5);\nvInner = inner;\nvRest = position;\nvec3 transformed = position + pieceShift[vPiece];");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>\nuniform vec3 pieceColor[${MAX_PIECES}];\nuniform float pieceGlow[${MAX_PIECES}];\nuniform float apart;\nuniform vec3 wear;\nuniform vec3 shirt;\nuniform vec3 skin;\nvarying float vInside;\nvarying vec3 vRest;\nflat varying int vPiece;`)
+        .replace("#include <common>", `#include <common>\nuniform vec3 pieceColor[${MAX_PIECES}];\nuniform float pieceGlow[${MAX_PIECES}];\nuniform float apart;\nuniform vec3 wear;\nuniform vec3 shirt;\nuniform vec3 skin;\nvarying float vInner;\nvarying vec3 vRest;\nflat varying int vPiece;`)
         .replace("#include <color_fragment>", CLOTHES)
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += pieceColor[vPiece] * pieceGlow[vPiece] * lit;");
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += pieceColor[vPiece] * pieceGlow[vPiece] * (1.0 - vInner);");
     };
     this.bones = BONES.map(() => new Bone());
-    this.mesh = new SkinnedMesh(geometry, this.material);
+    // Точки общие для всех фигур, а сколько треугольников рисовать, каждая решает сама.
+    const own = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) own.setAttribute(name, attribute);
+    own.setIndex(geometry.index);
+    own.userData = geometry.userData;
+    this.mesh = new SkinnedMesh(own, this.material);
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
@@ -127,6 +170,7 @@ export class Body {
     this.root.updateMatrixWorld(true);
     this.mesh.bind(new Skeleton(this.bones));
     if (look.bones) this.addBones();
+    this.explode(0);
   }
 
   /** Условный скелет внутри: виден, когда части раздвинуты. */
@@ -213,6 +257,7 @@ export class Body {
   /** Разборка: 0 — целая фигура, 1 — части раздвинуты. */
   explode(amount: number): void {
     this.uniforms.apart.value = amount;
+    this.mesh.geometry.setDrawRange(0, amount > 0.02 ? Infinity : (this.mesh.geometry.userData.outer as number));
     for (const part of this.skeleton) part.visible = amount > 0.02;
     BODY.pieces.forEach((p, i) => {
       const far = p.region === "skin" ? 0.02 : p.region === "head" ? 0 : p.region === "hands" || p.region === "feet" ? 0.03 : 0.17;

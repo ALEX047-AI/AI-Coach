@@ -63,6 +63,8 @@ export class Trainer {
   private goneSince: number | null = null;
   private demoTime = 0;
   private demoLast = 0;
+  /** Часы демонстрации, которые не останавливаются между подходами. */
+  private demoNow = 0;
   private demoFrame: ((id: string, t: number) => PoseFrame) | null = null;
   private lastFrame = -1;
   private times: number[] = [];
@@ -185,11 +187,12 @@ export class Trainer {
     let pose: PoseFrame;
     if (this.demo) {
       // Медленный телефон показывает демонстрацию медленнее, а не пропускает её движения.
-      this.demoTime += Math.min(now - this.demoLast, 1 / 15);
+      const step = Math.min(now - this.demoLast, 1 / 15);
+      this.demoTime += step;
+      this.demoNow += step;
       this.demoLast = now;
       pose = this.demoFrame!(this.exercise.id, this.demoTime);
-    }
-    else {
+    } else {
       try {
         pose = this.detector!.detect(this.video, now, size.width, size.height);
       } catch (e) {
@@ -197,7 +200,8 @@ export class Trainer {
         return this.fail(e instanceof NoGraphics ? "graphics" : "model");
       }
     }
-    pose = { ...pose, t: now };
+    // Задержка браузера в демонстрации не должна выглядеть как потеря человека.
+    pose = { ...pose, t: this.demo ? this.demoNow : now };
     if (pose.world) this.world = { t: now, points: pose.world };
     this.times.push(now);
     while (now - this.times[0]! > 1) this.times.shift();
@@ -235,7 +239,7 @@ export class Trainer {
       return;
     }
     const f = this.session.process(pose);
-    this.tape.add(now, pose.world);
+    this.tape.add(pose.t, pose.world);
     const message = f.messages[0] ?? null;
     if (message) this.tipUntil = now + TIP_S;
     this.patch({

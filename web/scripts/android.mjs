@@ -48,7 +48,7 @@ await press("Завершить");
 await expect(page.locator("h1")).toHaveText("Подход завершён");
 await shot("04-result");
 await open("history", "Прогресс");
-await expect(page.getByText("Демонстрация").first()).toBeVisible();
+await expect(page.getByText(/синтетические данные/)).toBeVisible();
 await shot("05-history");
 
 // Трёхмерная часть: фигура разбирается, полигон открывается в редакторе.

@@ -102,6 +102,39 @@ def smooth(values: np.ndarray, a: np.ndarray, b: np.ndarray, times: int) -> np.n
     return values
 
 
+def clip(polygon: np.ndarray, value: np.ndarray) -> np.ndarray:
+    """Часть многоугольника, где value не меньше нуля."""
+    out = []
+    for i in range(len(polygon)):
+        j = (i + 1) % len(polygon)
+        if value[i] >= 0:
+            out.append(polygon[i])
+        if value[i] * value[j] < 0:
+            k = value[i] / (value[i] - value[j])
+            out.append(polygon[i] + k * (polygon[j] - polygon[i]))
+    return np.array(out).reshape(-1, polygon.shape[1])
+
+
+class Part:
+    """Одна часть фигуры: совпадающие точки соседних треугольников хранятся один раз."""
+
+    def __init__(self) -> None:
+        self.vertices: list[np.ndarray] = []
+        self.faces: list[tuple[int, int, int]] = []
+        self.known: dict[tuple[int, ...], int] = {}
+
+    def add(self, polygon: np.ndarray) -> None:
+        ids = []
+        for vertex in polygon:
+            key = tuple(int(v) for v in np.round(vertex[:3] * SCALE))
+            if key not in self.known:
+                self.known[key] = len(self.vertices)
+                self.vertices.append(vertex)
+            if self.known[key] not in ids:
+                ids.append(self.known[key])
+        self.faces += [(ids[0], ids[i], ids[i + 1]) for i in range(1, len(ids) - 1)]
+
+
 def region_of(p, n, bone: str, ends: dict, y: dict[str, float]) -> str:
     kind = bone.split("_")[0]
     x = abs(p[0])
@@ -212,47 +245,57 @@ def main() -> None:
     marks = np.zeros((len(points), len(REGIONS)))
     for i, p in enumerate(points):
         marks[i, REGIONS.index(region_of(p, normal[i], BONES[main_bone[i]], ends, levels))] = 1
-    region = smooth(marks, a, b, 4).argmax(axis=1)
+    shares = smooth(marks, a, b, 8)
+    data = np.hstack([points, normal, weights])
 
-    # Каждая область с каждой стороны — отдельная часть: при разборке края не тянутся за соседями.
-    centre = points[triangles].mean(axis=1)
-    votes = region[triangles]
-    face_region = np.where(votes[:, 1] == votes[:, 2], votes[:, 1], votes[:, 0])
+    # Каждая область с каждой стороны — отдельная часть. Треугольник на границе разрезается по линии,
+    # где доли областей равны, поэтому край части ровный и не повторяет зубцы сетки.
+    parts: dict[tuple[int, int], Part] = {}
     middle_parts = [REGIONS.index(k) for k in ("head", "skin", "abs", "traps", "lower_back")]
-    side = np.where(np.isin(face_region, middle_parts), 0,
-                    np.where(centre[:, 0] > 0, 1, 2))  # fmt: skip
-    keys = face_region * 3 + side
+    for corners in triangles:
+        present = np.unique(shares[corners].argmax(axis=1))
+        side = 1 if points[corners, 0].mean() > 0 else 2
+        for r in present:
+            polygon = np.hstack([data[corners], shares[corners][:, present]])
+            own = data.shape[1] + int(np.searchsorted(present, r))
+            for other in range(data.shape[1], polygon.shape[1]):
+                if other != own:
+                    polygon = clip(polygon, polygon[:, own] - polygon[:, other])
+            if len(polygon) > 2:
+                part = parts.setdefault((int(r), 0 if r in middle_parts else side), Part())
+                part.add(polygon[:, : data.shape[1]])
+
     pieces, out_vertices, out_faces, out_piece = [], [], [], []
-    for key in np.unique(keys):
-        chosen = triangles[keys == key]
-        name, where = REGIONS[key // 3], ("", "l", "r")[key % 3]
-        ids = np.unique(chosen)
-        local = np.full(len(points), -1)
-        local[ids] = np.arange(len(ids)) + sum(map(len, out_vertices))
-        middle = points[ids].mean(axis=0)
-        bone = BONES[int(weights[ids].sum(axis=0).argmax())]
+    for (r, where), part in sorted(parts.items()):
+        if len(part.vertices) < 12:
+            continue
+        chosen = np.array(part.vertices)
+        middle = chosen[:, :3].mean(axis=0)
+        bone = BONES[int(chosen[:, 6:].sum(axis=0).argmax())]
         h, t = ends[bone]
         u = np.clip((middle - h) @ (t - h) / ((t - h) @ (t - h)), 0, 1)
         away = middle - (h + u * (t - h))
         away[1] *= 0.3
         away = away / (np.linalg.norm(away) + 1e-9)
-        pieces.append({"region": name, "side": where, "bone": bone,
+        pieces.append({"region": REGIONS[r], "side": ("", "l", "r")[where], "bone": bone,
                        "away": [round(float(v), 3) for v in away],
                        "centre": [round(float(v), 4) for v in middle]})  # fmt: skip
-        out_vertices.append(ids)
-        out_faces.append(local[chosen])
-        out_piece.append(np.full(len(ids), len(pieces) - 1))
+        out_faces.append(np.array(part.faces) + sum(map(len, out_vertices)))
+        out_vertices.append(chosen)
+        out_piece.append(np.full(len(chosen), len(pieces) - 1))
     order = np.concatenate(out_vertices)
-    top = np.argsort(-weights[order], axis=1)[:, :4]
-    share = np.take_along_axis(weights[order], top, axis=1)
+    points, normal, weights = order[:, :3], order[:, 3:6], order[:, 6:]
+    normal = normal / (np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12)
+    top = np.argsort(-weights, axis=1)[:, :4]
+    share = np.take_along_axis(weights, top, axis=1)
     share = np.round(share / share.sum(axis=1, keepdims=True) * 255).astype(int)
     share[:, 0] += 255 - share.sum(axis=1)
     index = np.concatenate(out_faces)
 
     blob = b"".join([
         struct.pack("<4sII", b"BODY", len(order), len(index)),
-        np.round(points[order] * SCALE).astype("<i2").tobytes(),
-        np.round(normal[order] * 127).astype("i1").tobytes(),
+        np.round(points * SCALE).astype("<i2").tobytes(),
+        np.round(normal * 127).astype("i1").tobytes(),
         top.astype("u1").tobytes(),
         share.astype("u1").tobytes(),
         np.concatenate(out_piece).astype("u1").tobytes(),

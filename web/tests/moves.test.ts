@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { decodeBody } from "../src/three/body";
 import { describe, expect, it } from "vitest";
 import { catalog, getExercise } from "../src/core/catalog";
 import { AnalysisSession } from "../src/core/session";
 import { MOVES, moveAt } from "../src/three/moves";
 import { project } from "../src/three/project";
-import { type JointName, LENGTH, retarget } from "../src/three/rig";
+import { BODY, type JointName, LENGTH, retarget } from "../src/three/rig";
 
 const REPS = 4;
 
@@ -37,4 +40,18 @@ describe("движения трёхмерной фигуры", () => {
       }
     });
   }
+});
+
+it("файл фигуры: части замкнуты и помещаются в набор цветов, целой фигуре хватает наружных треугольников", () => {
+  const file = readFileSync(join(import.meta.dirname, "../public/body.bin"));
+  const g = decodeBody(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+  const piece = g.getAttribute("piece");
+  expect(new Set(piece.array).size).toBe(BODY.pieces.length);
+  expect(BODY.pieces.length).toBeLessThanOrEqual(40);
+  const index = g.index!;
+  expect(g.userData.outer).toBeLessThan(index.count / 2);
+  let mixed = 0;
+  for (let i = 0; i < index.count; i += 3) if (piece.getX(index.getX(i)) !== piece.getX(index.getX(i + 1)) || piece.getX(index.getX(i)) !== piece.getX(index.getX(i + 2))) mixed++;
+  expect(mixed).toBe(0);
+  expect(Array.from(g.getAttribute("position").array).every(Number.isFinite)).toBe(true);
 });

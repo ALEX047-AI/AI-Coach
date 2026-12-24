@@ -42,7 +42,7 @@ final class AppTests: XCTestCase {
         try await wait("document.querySelector('h1')?.textContent === 'Подход завершён'", 10)
         try await shot("05-result")
         try await open("history", "Прогресс")
-        try await wait("document.body.innerText.includes('Демонстрация')", 10)
+        try await wait("document.body.innerText.includes('синтетические данные')", 10)
         try await shot("06-history")
         try await open("home", "Главная")
         try await shot("09-home-again")
