@@ -1,0 +1,6 @@
+{
+  "title": "Влияние фильтров на зашумлённые приседания",
+  "hypothesis": "One Euro убирает дрожание без пропуска повторений и с меньшей задержкой, чем скользящее среднее.",
+  "kind": "filters",
+  "parameters": { "exercise_id": "squat", "source": "synthetic:squat.noise" }
+}

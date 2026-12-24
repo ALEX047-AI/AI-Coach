@@ -1,0 +1,79 @@
+name: Сборка приложений
+
+# Готовые файлы доступны участникам на странице запуска 7 дней. Публикует их только владелец.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -c requirements.lock -e ".[dev,movenet]"
+      - name: Модели
+        run: |
+          foreach ($m in "pose_landmarker_lite", "pose_landmarker_full", "movenet_lightning") { ai-coach --data-dir .models models download $m }
+      - name: Все тесты вместе с окнами и настоящими моделями
+        env: { AI_COACH_TEST_MODELS: "${{ github.workspace }}/.models/models", QT_QPA_PLATFORM: offscreen }
+        run: pytest -n auto
+      - name: Снимки программы в настоящей Windows
+        if: always()
+        env: { QT_QPA_PLATFORM: windows }
+        run: python scripts/make_screenshots.py shots --video datasets/media/squat_548443.mp4 --models .models/models
+      - name: Inno Setup
+        if: always()
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Сборка и установщик
+        if: always()
+        shell: powershell
+        run: scripts\build_windows.ps1 -Installer
+      - name: Установка, запуск и удаление
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-setup.exe)[0].FullName
+          $target = "$env:TEMP\AI-Coach-installed"
+          Start-Process $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$target" -Wait
+          & "$target\ai-coach-cli.exe" --data-dir "$env:TEMP\ai-coach-data" demo squat.normal
+          if ($LASTEXITCODE -ne 0) { throw "установленная программа не запустилась" }
+          $app = Start-Process "$target\AI-Coach.exe" -PassThru
+          Start-Sleep 15
+          $app.Refresh()
+          if ($app.HasExited) { throw "окно закрылось с кодом $($app.ExitCode)" }
+          Write-Host "Окно открыто: $($app.MainWindowTitle)"
+          Stop-Process $app
+          Start-Process (Get-ChildItem "$target\unins*.exe")[0].FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Test-Path "$target\AI-Coach.exe") { throw "программа не удалилась" }
+      - name: Снимки в журнал
+        if: always()
+        shell: bash
+        run: scripts/ci_shots.sh shots 1000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true # место для файлов в организации может закончиться
+        with: { name: windows, path: dist/*.*, retention-days: 7 }
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2 libxcb-cursor0
+      - run: ln -s "$(which python)" /usr/local/bin/python3.12 || true
+      - run: scripts/build_linux.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true # место для файлов в организации может закончиться
+        with: { name: linux, path: dist/*.tar.gz, retention-days: 7 }

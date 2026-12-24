@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+# Локальные данные и секреты
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+*.key
+# Видеозаписи пользователей не хранятся в репозитории
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+# Файлы моделей загружаются командой `ai-coach models download`
+models/*
+!models/README.md
+datasets/local/
+
+# Исключение: короткий фрагмент из общественного достояния для проверки инференса (datasets/README.md)
+!datasets/media/squat_548443.mp4

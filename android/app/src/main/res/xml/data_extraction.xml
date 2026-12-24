@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- История не попадает в облачную копию без ведома пользователя: для переноса есть файл резервной копии. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" path="." /></cloud-backup>
+    <device-transfer />
+</data-extraction-rules>

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real_model:
+        description: "Загрузить модели и проверить настоящее распознавание"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUTF8: "1"
+
+jobs:
+  quality:
+    name: Ruff, типы, пакет
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -c requirements.lock -e ".[dev]" build
+      - run: ruff check .
+      - run: ruff format --check src tests scripts
+      - run: mypy
+      - name: Сборка и состав пакета
+        run: |
+          python -m build
+          python -m zipfile -l dist/*.whl | grep -q "ai_coach/resources/i18n/en.json"
+          python -m zipfile -l dist/*.whl | grep -q "ai_coach/resources/fonts/Inter-Regular.otf"
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install -c requirements.lock dist/*.whl
+          cd /tmp && /tmp/clean/bin/ai-coach --data-dir /tmp/home demo squat.normal
+
+  tests:
+    name: Тесты ядра (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: "3.12" }
+          - { os: ubuntu-24.04, python: "3.13" }
+          - { os: windows-latest, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2
+      - run: pip install -e ".[dev]"
+      - run: pytest tests/unit tests/exercises tests/integration -m "not real_model" -n auto
+
+  gui:
+    name: Интерфейс, сквозные сценарии, покрытие
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2
+      - run: pip install -c requirements.lock -e ".[dev]"
+      - run: pytest -m "not real_model" -n auto --cov=ai_coach --cov-report=term --cov-report=xml
+
+  web:
+    name: Веб-версия и Android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2 ffmpeg
+      - run: pip install -c requirements.lock -e ".[dev]"
+      - run: python scripts/export_web.py --golden web/tests/golden
+      - working-directory: web
+        run: |
+          npm ci
+          npm run assets
+          npm run build
+          npm test
+          npx playwright install --with-deps chromium webkit firefox
+          python scripts/fixtures.py ../datasets/media/squat_548443.mp4 tests/fixtures ffmpeg
+          xvfb-run -a npm run e2e
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - working-directory: android
+        run: gradle lintDebug assembleDebug
+
+  real-model:
+    name: Настоящее распознавание (по запросу)
+    if: github.event_name == 'workflow_dispatch' && inputs.real_model
+    runs-on: ubuntu-24.04
+    env:
+      AI_COACH_TEST_MODELS: ${{ github.workspace }}/.models/models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2
+      - run: pip install -c requirements.lock -e ".[dev,movenet]"
+      - run: |
+          for m in pose_landmarker_lite pose_landmarker_full movenet_lightning; do
+            ai-coach --data-dir .models models download $m
+          done
+      - run: pytest -m real_model

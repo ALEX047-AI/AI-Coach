@@ -1,0 +1,11 @@
+{
+  "title": "Подсчёт приседаний на записи реального человека",
+  "hypothesis": "На размеченном участке найдены все повторения, лишних нет.",
+  "kind": "counting",
+  "parameters": {
+    "exercise_id": "squat",
+    "source": "datasets/real_poses/dvids_548443.json.gz",
+    "ground_truth_path": "datasets/annotations/dvids_548443.json",
+    "exercise_window": true
+  }
+}

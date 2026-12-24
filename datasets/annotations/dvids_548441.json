@@ -1,0 +1,59 @@
+{
+ "schema": "ai-coach/ground-truth",
+ "annotation": {
+  "schema_version": 1,
+  "id": "dvids-548441",
+  "source_id": "dvids:548441",
+  "source_label": "DVIDS video 548441",
+  "exercise_id": "lunge",
+  "annotator": "Claude (языковая модель), по раскадровке 3–5 кадров/с; человеком не проверено",
+  "repetition_count": 5,
+  "intervals": [
+   {
+    "kind": "exercise",
+    "label": "",
+    "start": 21.0,
+    "end": 40.8,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "1",
+    "start": 26.3,
+    "end": 28.4,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "2",
+    "start": 29.5,
+    "end": 31.2,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "3",
+    "start": 32.4,
+    "end": 34.4,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "4",
+    "start": 35.5,
+    "end": 37.2,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "5",
+    "start": 38.5,
+    "end": 40.4,
+    "comment": ""
+   }
+  ],
+  "reference_measurements": {},
+  "comment": "Точность границ около ±0,3 с.",
+  "created_at": "2026-12-22T20:30:00Z"
+ }
+}
