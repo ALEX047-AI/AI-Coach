@@ -1,0 +1,6 @@
+async()=>{const d=await new Promise((r,j)=>{const q=indexedDB.open("ai-coach",2);q.onupgradeneeded=()=>{for(const n of["sessions","plans","courses","runs","motions"])q.result.objectStoreNames.contains(n)||q.result.createObjectStore(n,{keyPath:"id"})};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=d.transaction(["sessions","runs"],"readwrite");const ex=["squat","push_up","glute_bridge","lunge","lateral_raise","biceps_curl"];let n=0;
+for(let i=0;i<45;i++){const id=ex[i%6];const at=new Date(Date.now()-((i*1.9)%70)*864e5-3e6);const reps=Array.from({length:8+i%7},(_,k)=>({index:k+1,status:"complete",side:"none",started_at:k*3,ended_at:k*3+2.6,peak_time:k*3+1.2,peak_value:92,rest_value:170,unit:"deg",outbound_s:1,peak_s:.3,inbound_s:1}));
+tx.objectStore("sessions").put({id:"seed"+n++,exercise_id:id,workout_session_id:null,set_index:null,origin:"camera",source_label:"",started_at:at.toISOString(),duration_s:reps.length*3,frames_total:900,frames_usable:880,detector:"x",model_id:"m",filter_kind:"one_euro",config_hash:"h",config_values:{},app_version:"t",notes:"",reps,events:[],series:[]})}
+tx.objectStore("runs").put({id:"r1",course_id:"ready-room",title:"Комната",started_at:new Date().toISOString(),seconds:312,stations:10,planned:10,distance:40,demo:false});
+await new Promise(r=>tx.oncomplete=r);d.close()}

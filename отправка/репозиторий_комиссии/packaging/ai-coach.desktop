@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI-Coach
+Comment=Анализ физических упражнений по видео
+Exec=/opt/AI-Coach/AI-Coach
+Icon=/opt/AI-Coach/_internal/ai-coach.png
+Categories=Sports;Education;
+Terminal=false

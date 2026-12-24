@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/vision/
+tests/golden/
+test-results/
+playwright-report/
+reports/
+tests/fixtures/

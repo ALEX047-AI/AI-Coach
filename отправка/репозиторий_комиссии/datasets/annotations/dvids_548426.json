@@ -1,0 +1,73 @@
+{
+ "schema": "ai-coach/ground-truth",
+ "annotation": {
+  "schema_version": 1,
+  "id": "dvids-548426",
+  "source_id": "dvids:548426",
+  "source_label": "DVIDS video 548426",
+  "exercise_id": "squat",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
+  "repetition_count": 7,
+  "intervals": [
+   {
+    "kind": "exercise",
+    "label": "",
+    "start": 26.0,
+    "end": 47.3,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "1",
+    "start": 27.0,
+    "end": 29.2,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "2",
+    "start": 30.3,
+    "end": 32.0,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "3",
+    "start": 33.5,
+    "end": 35.1,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "4",
+    "start": 36.4,
+    "end": 37.9,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "5",
+    "start": 39.5,
+    "end": 41.1,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "6",
+    "start": 42.2,
+    "end": 43.9,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "7",
+    "start": 45.4,
+    "end": 47.0,
+    "comment": ""
+   }
+  ],
+  "reference_measurements": {},
+  "comment": "Точность границ около ±0,3 с.",
+  "created_at": "2026-12-22T20:30:00Z"
+ }
+}

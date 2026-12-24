@@ -1,0 +1,45 @@
+{
+ "schema": "ai-coach/ground-truth",
+ "annotation": {
+  "schema_version": 1,
+  "id": "dvids-548437",
+  "source_id": "dvids:548437",
+  "source_label": "DVIDS video 548437",
+  "exercise_id": "torso_bend",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
+  "repetition_count": 3,
+  "intervals": [
+   {
+    "kind": "exercise",
+    "label": "",
+    "start": 18.0,
+    "end": 34.5,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "1",
+    "start": 19.0,
+    "end": 23.2,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "2",
+    "start": 25.0,
+    "end": 28.6,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "3",
+    "start": 30.3,
+    "end": 33.2,
+    "comment": ""
+   }
+  ],
+  "reference_measurements": {},
+  "comment": "Точность границ около ±0,3 с.",
+  "created_at": "2026-12-22T20:30:00Z"
+ }
+}

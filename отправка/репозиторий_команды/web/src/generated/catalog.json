@@ -1,0 +1,2674 @@
+{
+ "version": "2.0.0",
+ "config_version": 1,
+ "exercises": [
+  {
+   "id": "squat",
+   "name": "Приседания",
+   "category": "Ноги",
+   "description": "Сгибание ног до заданной глубины и возвращение в положение стоя.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "knee",
+     "ankle"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 160,
+     "min": 140,
+     "max": 178,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 150,
+     "min": 120,
+     "max": 175,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 115,
+     "min": 60,
+     "max": 140,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 122,
+     "min": 65,
+     "max": 150,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемая глубина (угол колена)",
+     "default": 100,
+     "min": 50,
+     "max": 130,
+     "unit": "deg"
+    },
+    "max_torso": {
+     "label": "Наибольший наклон корпуса",
+     "default": 55,
+     "min": 20,
+     "max": 85,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "40e6e18c9295",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "knee"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "SQUAT_SHALLOW",
+     "param": "target",
+     "summary": "Глубина меньше рекомендуемой",
+     "unit": "deg"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "SQUAT_TORSO_LEAN",
+     "measure": "torso_inclination",
+     "summary": "Корпус наклонён сильнее заданного",
+     "min_param": null,
+     "max_param": "max_torso",
+     "sustain_s": 0.25,
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "SQUAT_FAST_UP",
+     "param": "min_inbound_s",
+     "summary": "Подъём быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "knee",
+    "hip",
+    "torso_inclination"
+   ],
+   "primary": "knee",
+   "preparation": [
+    "Поставьте камеру сбоку на уровне пояса, на расстоянии 2–3 метра.",
+    "В кадр должны попадать плечи, таз, колени и стопы.",
+    "Начните из положения стоя и задержитесь на полсекунды."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Дальняя от камеры нога закрыта, анализируется ближняя."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Опускание",
+    "peak": "Крайняя точка",
+    "inbound": "Подъём",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "push_up",
+   "name": "Отжимания",
+   "category": "Грудь и руки",
+   "description": "Сгибание рук в упоре лёжа с контролем линии корпуса.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "elbow",
+     "wrist",
+     "hip",
+     "ankle"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 150,
+     "min": 130,
+     "max": 175,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 140,
+     "min": 115,
+     "max": 170,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 105,
+     "min": 50,
+     "max": 130,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 112,
+     "min": 55,
+     "max": 140,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемая глубина (угол локтя)",
+     "default": 95,
+     "min": 45,
+     "max": 125,
+     "unit": "deg"
+    },
+    "max_hip_drop": {
+     "label": "Допустимое провисание таза",
+     "default": -0.07,
+     "min": -0.3,
+     "max": 0.0,
+     "unit": "ratio"
+    },
+    "max_hip_rise": {
+     "label": "Допустимый подъём таза",
+     "default": 0.12,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "ratio"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "99b3132ddbef",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "elbow"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "PUSHUP_SHALLOW",
+     "param": "target",
+     "summary": "Амплитуда меньше рекомендуемой",
+     "unit": "deg"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "PUSHUP_HIP_SAG",
+     "measure": "hip_offset",
+     "summary": "Таз ниже линии плечо—голеностоп",
+     "min_param": "max_hip_drop",
+     "max_param": null,
+     "sustain_s": 0.25,
+     "unit": "ratio"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "PUSHUP_HIP_HIGH",
+     "measure": "hip_offset",
+     "summary": "Таз выше линии плечо—голеностоп",
+     "min_param": null,
+     "max_param": "max_hip_rise",
+     "sustain_s": 0.25,
+     "unit": "ratio"
+    },
+    {
+     "type": "TempoRule",
+     "code": "PUSHUP_FAST_UP",
+     "param": "min_inbound_s",
+     "summary": "Подъём быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "elbow",
+    "body_line",
+    "hip_offset"
+   ],
+   "primary": "elbow",
+   "preparation": [
+    "Поставьте камеру сбоку невысоко над полом, на расстоянии 2–3 метра.",
+    "Всё тело от головы до стоп должно быть в кадре.",
+    "Начните из упора на прямых руках."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Изгиб поясницы по трём точкам не измеряется, виден только сдвиг таза."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Опускание",
+    "peak": "Крайняя точка",
+    "inbound": "Подъём",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "lunge",
+   "name": "Выпады",
+   "category": "Ноги",
+   "description": "Шаг со сгибанием обеих ног и возвращение в исходное положение.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "knee",
+     "ankle"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 158,
+     "min": 140,
+     "max": 178,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 148,
+     "min": 120,
+     "max": 175,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 120,
+     "min": 60,
+     "max": 140,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 128,
+     "min": 65,
+     "max": 150,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемая глубина (угол колена)",
+     "default": 105,
+     "min": 50,
+     "max": 130,
+     "unit": "deg"
+    },
+    "max_torso": {
+     "label": "Наибольший наклон корпуса",
+     "default": 35,
+     "min": 10,
+     "max": 80,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "9824616e700a",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "knee_min"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "LUNGE_SHALLOW",
+     "param": "target",
+     "summary": "Глубина меньше рекомендуемой",
+     "unit": "deg"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "LUNGE_TORSO_LEAN",
+     "measure": "torso_inclination",
+     "summary": "Корпус наклонён сильнее заданного",
+     "min_param": null,
+     "max_param": "max_torso",
+     "sustain_s": 0.25,
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "LUNGE_FAST_UP",
+     "param": "min_inbound_s",
+     "summary": "Возврат быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "knee_left",
+    "knee_right",
+    "torso_inclination"
+   ],
+   "primary": "knee_min",
+   "preparation": [
+    "Поставьте камеру сбоку, чтобы весь шаг помещался в кадр.",
+    "Встаньте прямо, стопы вместе.",
+    "После каждого выпада возвращайтесь в положение стоя."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Ведущая нога определяется, только если видны оба колена.",
+    "Положение колена относительно носка не оценивается как ошибка."
+   ],
+   "merge_sides": false,
+   "lead_leg": true,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Опускание",
+    "peak": "Крайняя точка",
+    "inbound": "Подъём",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "plank",
+   "name": "Планка",
+   "category": "Корпус",
+   "description": "Удержание корпуса на одной линии. Вместо повторений считаются интервалы удержания.",
+   "kind": "hold",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "ankle"
+    ],
+    "both": false
+   },
+   "params": {
+    "break_angle": {
+     "label": "Угол, при котором удержание прерывается",
+     "default": 145,
+     "min": 110,
+     "max": 170,
+     "unit": "deg"
+    },
+    "min_tilt": {
+     "label": "Наименьший наклон корпуса от вертикали",
+     "default": 45,
+     "min": 30,
+     "max": 85,
+     "unit": "deg"
+    },
+    "max_hip_drop": {
+     "label": "Допустимое провисание таза",
+     "default": -0.06,
+     "min": -0.3,
+     "max": 0.0,
+     "unit": "ratio"
+    },
+    "max_hip_rise": {
+     "label": "Допустимый подъём таза",
+     "default": 0.1,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "ratio"
+    },
+    "enter_s": {
+     "label": "Подтверждение начала",
+     "default": 0.5,
+     "min": 0.0,
+     "max": 3.0,
+     "unit": "s"
+    },
+    "exit_s": {
+     "label": "Подтверждение прерывания",
+     "default": 0.5,
+     "min": 0.0,
+     "max": 3.0,
+     "unit": "s"
+    },
+    "min_hold_s": {
+     "label": "Минимальный засчитанный интервал",
+     "default": 3.0,
+     "min": 0.5,
+     "max": 60.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 1.0,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "40ae8a45d7a3",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "plank"
+    }
+   ],
+   "machine": {
+    "type": "hold",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "SustainedRangeRule",
+     "code": "PLANK_HIP_SAG",
+     "measure": "hip_offset",
+     "summary": "Таз ниже линии плечо—голеностоп",
+     "min_param": "max_hip_drop",
+     "max_param": null,
+     "sustain_s": 1.0,
+     "unit": "ratio"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "PLANK_HIP_HIGH",
+     "measure": "hip_offset",
+     "summary": "Таз выше линии плечо—голеностоп",
+     "min_param": null,
+     "max_param": "max_hip_rise",
+     "sustain_s": 1.0,
+     "unit": "ratio"
+    }
+   ],
+   "measurements": [
+    "body_line",
+    "hip_offset",
+    "torso_inclination"
+   ],
+   "primary": "body_line",
+   "preparation": [
+    "Поставьте камеру сбоку невысоко над полом.",
+    "Всё тело от плеч до стоп должно быть в кадре.",
+    "Примите положение планки: отсчёт начнётся через полсекунды."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Напряжение мышц и прогиб поясницы по видео не определяются."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "lateral_raise",
+   "name": "Подъёмы рук в стороны",
+   "category": "Плечи",
+   "description": "Подъём обеих рук через стороны до уровня плеч.",
+   "kind": "repetition",
+   "views": [
+    "front",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "hip",
+     "shoulder",
+     "elbow",
+     "wrist"
+    ],
+    "both": true
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 28,
+     "min": 5,
+     "max": 45,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 35,
+     "min": 10,
+     "max": 55,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 62,
+     "min": 40,
+     "max": 100,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 57,
+     "min": 30,
+     "max": 95,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемая высота",
+     "default": 78,
+     "min": 45,
+     "max": 110,
+     "unit": "deg"
+    },
+    "max_asymmetry": {
+     "label": "Допустимая разница сторон",
+     "default": 15,
+     "min": 3,
+     "max": 60,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "75bd9d531f24",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "upper_arm_mean"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "LATERAL_LOW",
+     "param": "target",
+     "summary": "Руки подняты ниже рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "SymmetryRule",
+     "code": "LATERAL_ASYMMETRY",
+     "measure": "upper_arm",
+     "param": "max_asymmetry",
+     "summary": "Руки подняты на разную высоту",
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "LATERAL_FAST_DOWN",
+     "param": "min_inbound_s",
+     "summary": "Опускание быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "upper_arm_left",
+    "upper_arm_right",
+    "upper_arm_asym"
+   ],
+   "primary": "upper_arm_mean",
+   "preparation": [
+    "Встаньте лицом к камере на расстоянии 2–3 метра.",
+    "Поднятые руки должны полностью помещаться в кадр.",
+    "Начните с опущенных рук."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Если руки уходят вперёд, подъём в кадре выглядит меньше."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "biceps_curl",
+   "name": "Сгибание рук",
+   "category": "Грудь и руки",
+   "description": "Сгибание рук в локтях. Левая и правая рука анализируются отдельно.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique",
+    "front"
+   ],
+   "requirement": {
+    "joints": [
+     "hip",
+     "shoulder",
+     "elbow",
+     "wrist"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 145,
+     "min": 120,
+     "max": 175,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 133,
+     "min": 105,
+     "max": 170,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 75,
+     "min": 35,
+     "max": 100,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 85,
+     "min": 40,
+     "max": 115,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемое сгибание (угол локтя)",
+     "default": 60,
+     "min": 25,
+     "max": 95,
+     "unit": "deg"
+    },
+    "max_upper_arm": {
+     "label": "Наибольшее отведение локтя от корпуса",
+     "default": 35,
+     "min": 10,
+     "max": 90,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "18c52203af0b",
+   "channels": [
+    {
+     "name": "left",
+     "side": "left",
+     "kind": "measure",
+     "measure": "elbow_left"
+    },
+    {
+     "name": "right",
+     "side": "right",
+     "kind": "measure",
+     "measure": "elbow_right"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "CURL_SHORT",
+     "param": "target",
+     "summary": "Сгибание меньше рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "CURL_ELBOW_DRIFT",
+     "measure": "upper_arm_max",
+     "summary": "Локоть отходит от корпуса",
+     "min_param": null,
+     "max_param": "max_upper_arm",
+     "sustain_s": 0.25,
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "CURL_FAST_DOWN",
+     "param": "min_inbound_s",
+     "summary": "Опускание быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "elbow_left",
+    "elbow_right",
+    "upper_arm_max"
+   ],
+   "primary": "elbow",
+   "preparation": [
+    "Встаньте боком или вполоборота к камере, руки опущены.",
+    "Локоть и кисть рабочей руки должны быть видны всё время.",
+    "Руки можно сгибать вместе или по очереди."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "При фронтальной съёмке движение направлено к камере и угол локтя занижается.",
+    "Одновременное сгибание двух рук считается одним повторением."
+   ],
+   "merge_sides": true,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "overhead_raise",
+   "name": "Подъёмы рук вверх",
+   "category": "Плечи",
+   "description": "Подъём обеих рук над головой и возвращение вниз.",
+   "kind": "repetition",
+   "views": [
+    "front",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "hip",
+     "shoulder",
+     "elbow",
+     "wrist"
+    ],
+    "both": true
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 35,
+     "min": 10,
+     "max": 80,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 48,
+     "min": 15,
+     "max": 95,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 135,
+     "min": 90,
+     "max": 165,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 125,
+     "min": 80,
+     "max": 160,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемая высота",
+     "default": 155,
+     "min": 100,
+     "max": 178,
+     "unit": "deg"
+    },
+    "max_asymmetry": {
+     "label": "Допустимая разница сторон",
+     "default": 18,
+     "min": 3,
+     "max": 60,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "cc2dd18ac95c",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "arm_mean"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "OVERHEAD_LOW",
+     "param": "target",
+     "summary": "Руки подняты ниже рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "SymmetryRule",
+     "code": "OVERHEAD_ASYMMETRY",
+     "measure": "arm",
+     "param": "max_asymmetry",
+     "summary": "Руки подняты на разную высоту",
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "OVERHEAD_FAST_DOWN",
+     "param": "min_inbound_s",
+     "summary": "Опускание быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "arm_left",
+    "arm_right",
+    "arm_asym"
+   ],
+   "primary": "arm_mean",
+   "preparation": [
+    "Встаньте лицом к камере так, чтобы над головой оставалось место для рук.",
+    "Начните с опущенных рук."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Положение лопаток и поясницы не определяется."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "torso_bend",
+   "name": "Наклоны корпуса",
+   "category": "Корпус",
+   "description": "Наклон корпуса вперёд и возвращение в вертикальное положение.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "knee"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 15,
+     "min": 5,
+     "max": 30,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 22,
+     "min": 8,
+     "max": 40,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 45,
+     "min": 30,
+     "max": 90,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 40,
+     "min": 25,
+     "max": 85,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемый наклон",
+     "default": 60,
+     "min": 35,
+     "max": 110,
+     "unit": "deg"
+    },
+    "min_knee": {
+     "label": "Наименьший угол колена",
+     "default": 140,
+     "min": 90,
+     "max": 175,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "66089f60ec14",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "torso_inclination"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "BEND_SHALLOW",
+     "param": "target",
+     "summary": "Наклон меньше рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "SustainedRangeRule",
+     "code": "BEND_KNEES",
+     "measure": "knee",
+     "summary": "Колени согнуты сильнее заданного",
+     "min_param": "min_knee",
+     "max_param": null,
+     "sustain_s": 0.25,
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "BEND_FAST_UP",
+     "param": "min_inbound_s",
+     "summary": "Подъём быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "torso_inclination",
+    "hip",
+    "knee"
+   ],
+   "primary": "torso_inclination",
+   "preparation": [
+    "Встаньте боком к камере, ноги прямые.",
+    "В наклоне голова и плечи должны оставаться в кадре."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Форма спины по точкам плеч и таза не определяется."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Опускание",
+    "peak": "Крайняя точка",
+    "inbound": "Подъём",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "knee_raise",
+   "name": "Подъёмы коленей",
+   "category": "Кардио",
+   "description": "Поочерёдный подъём коленей. Каждый подъём считается отдельным повторением.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique",
+    "front"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "knee"
+    ],
+    "both": true
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": -0.58,
+     "min": -0.8,
+     "max": -0.35,
+     "unit": "ratio"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": -0.48,
+     "min": -0.7,
+     "max": -0.25,
+     "unit": "ratio"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": -0.22,
+     "min": -0.45,
+     "max": 0.2,
+     "unit": "ratio"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": -0.28,
+     "min": -0.5,
+     "max": 0.15,
+     "unit": "ratio"
+    },
+    "target": {
+     "label": "Рекомендуемая высота колена",
+     "default": -0.08,
+     "min": -0.35,
+     "max": 0.4,
+     "unit": "ratio"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.25,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "229c647dc52e",
+   "channels": [
+    {
+     "name": "left",
+     "side": "left",
+     "kind": "measure",
+     "measure": "knee_lift_left"
+    },
+    {
+     "name": "right",
+     "side": "right",
+     "kind": "measure",
+     "measure": "knee_lift_right"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "ratio"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "KNEE_LOW",
+     "param": "target",
+     "summary": "Колено поднято ниже рекомендуемого",
+     "unit": "ratio"
+    },
+    {
+     "type": "AlternationRule",
+     "code": "KNEE_NO_ALTERNATION",
+     "summary": "Подряд поднята одна и та же нога",
+     "unit": "ratio"
+    }
+   ],
+   "measurements": [
+    "knee_lift_left",
+    "knee_lift_right"
+   ],
+   "primary": "knee_lift_max",
+   "preparation": [
+    "Встаньте так, чтобы были видны таз и оба колена.",
+    "Поднимайте колени по очереди, каждый раз ставя стопу на пол."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Высота колена измеряется в долях длины корпуса, а не в сантиметрах."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "jumping_jack",
+   "name": "Jumping Jacks",
+   "category": "Кардио",
+   "description": "Прыжки с одновременным разведением ног и подъёмом рук.",
+   "kind": "repetition",
+   "views": [
+    "front",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "wrist",
+     "hip",
+     "ankle"
+    ],
+    "both": true
+   },
+   "params": {
+    "arms_down": {
+     "label": "Руки внизу",
+     "default": 25,
+     "min": 5,
+     "max": 60,
+     "unit": "deg"
+    },
+    "arms_up": {
+     "label": "Руки вверху",
+     "default": 150,
+     "min": 90,
+     "max": 178,
+     "unit": "deg"
+    },
+    "feet_together": {
+     "label": "Стопы вместе (в долях корпуса)",
+     "default": 0.35,
+     "min": 0.05,
+     "max": 0.7,
+     "unit": "ratio"
+    },
+    "feet_apart": {
+     "label": "Стопы врозь (в долях корпуса)",
+     "default": 0.95,
+     "min": 0.5,
+     "max": 2.0,
+     "unit": "ratio"
+    },
+    "rest": {
+     "label": "Исходное положение",
+     "default": 25,
+     "min": 5,
+     "max": 45,
+     "unit": "percent"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 35,
+     "min": 10,
+     "max": 60,
+     "unit": "percent"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 75,
+     "min": 50,
+     "max": 100,
+     "unit": "percent"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 68,
+     "min": 40,
+     "max": 95,
+     "unit": "percent"
+    },
+    "target": {
+     "label": "Рекомендуемая полнота движения",
+     "default": 90,
+     "min": 60,
+     "max": 120,
+     "unit": "percent"
+    },
+    "max_lag": {
+     "label": "Допустимое рассогласование рук и ног",
+     "default": 0.2,
+     "min": 0.05,
+     "max": 1.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.35,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "ebe6c00f0ce7",
+   "channels": [
+    {
+     "name": "main",
+     "side": "both",
+     "kind": "jack"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "percent"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "JACK_SMALL",
+     "param": "target",
+     "summary": "Движение неполное",
+     "unit": "percent"
+    },
+    {
+     "type": "CoordinationRule",
+     "code": "JACK_DESYNC",
+     "first": "arm_mean",
+     "second": "stance",
+     "param": "max_lag",
+     "summary": "Руки и ноги движутся не вместе",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "arm_mean",
+    "stance",
+    "arm_asym"
+   ],
+   "primary": "arm_mean",
+   "preparation": [
+    "Встаньте лицом к камере; поднятые руки и расставленные ноги должны помещаться в кадр.",
+    "Начните в положении стопы вместе, руки внизу."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "При частоте ниже 15 кадров в секунду быстрые прыжки могут теряться."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "glute_bridge",
+   "name": "Ягодичный мостик",
+   "category": "Ноги",
+   "description": "Подъём таза лёжа на спине с согнутыми коленями.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "shoulder",
+     "hip",
+     "knee"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 135,
+     "min": 105,
+     "max": 155,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 142,
+     "min": 110,
+     "max": 162,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 158,
+     "min": 140,
+     "max": 175,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 153,
+     "min": 135,
+     "max": 172,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемый подъём (угол таза)",
+     "default": 168,
+     "min": 145,
+     "max": 179,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.4,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.5,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "05cb3c41ded0",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "hip"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "BRIDGE_LOW",
+     "param": "target",
+     "summary": "Таз поднят ниже рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "BRIDGE_FAST_DOWN",
+     "param": "min_inbound_s",
+     "summary": "Опускание быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "hip",
+    "knee"
+   ],
+   "primary": "hip",
+   "preparation": [
+    "Лягте на спину боком к камере, согните колени, стопы на полу.",
+    "Камеру поставьте низко, чтобы были видны плечи, таз и колени."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "В положении лёжа модель позы ошибается чаще, чем стоя."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  },
+  {
+   "id": "calf_raise",
+   "name": "Подъёмы на носки",
+   "category": "Ноги",
+   "description": "Подъём пяток над опорой и плавное опускание.",
+   "kind": "repetition",
+   "views": [
+    "side",
+    "oblique"
+   ],
+   "requirement": {
+    "joints": [
+     "knee",
+     "ankle",
+     "heel",
+     "foot_index"
+    ],
+    "both": false
+   },
+   "params": {
+    "rest": {
+     "label": "Исходное положение",
+     "default": 14,
+     "min": 0,
+     "max": 25,
+     "unit": "deg"
+    },
+    "leave": {
+     "label": "Начало движения",
+     "default": 17,
+     "min": 3,
+     "max": 30,
+     "unit": "deg"
+    },
+    "count": {
+     "label": "Порог засчитывания",
+     "default": 24,
+     "min": 10,
+     "max": 50,
+     "unit": "deg"
+    },
+    "peak_exit": {
+     "label": "Выход из крайней точки",
+     "default": 21,
+     "min": 8,
+     "max": 45,
+     "unit": "deg"
+    },
+    "target": {
+     "label": "Рекомендуемый подъём (наклон стопы)",
+     "default": 30,
+     "min": 12,
+     "max": 60,
+     "unit": "deg"
+    },
+    "min_inbound_s": {
+     "label": "Минимальное время возврата",
+     "default": 0.3,
+     "min": 0.0,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "confirm_s": {
+     "label": "Подтверждение смены фазы",
+     "default": 0.06,
+     "min": 0.0,
+     "max": 0.5,
+     "unit": "s"
+    },
+    "min_rep_s": {
+     "label": "Минимальная длительность повторения",
+     "default": 0.4,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    },
+    "lost_timeout": {
+     "label": "Допустимая потеря наблюдения",
+     "default": 0.6,
+     "min": 0.1,
+     "max": 5.0,
+     "unit": "s"
+    }
+   },
+   "config_hash": "51da20972859",
+   "channels": [
+    {
+     "name": "main",
+     "side": "none",
+     "kind": "measure",
+     "measure": "foot_pitch"
+    }
+   ],
+   "machine": {
+    "type": "cycle",
+    "unit": "deg"
+   },
+   "rules": [
+    {
+     "type": "AmplitudeRule",
+     "code": "CALF_LOW",
+     "param": "target",
+     "summary": "Пятки подняты ниже рекомендуемого",
+     "unit": "deg"
+    },
+    {
+     "type": "TempoRule",
+     "code": "CALF_FAST_DOWN",
+     "param": "min_inbound_s",
+     "summary": "Опускание быстрее заданного темпа",
+     "unit": "s"
+    }
+   ],
+   "measurements": [
+    "foot_pitch",
+    "heel_lift"
+   ],
+   "primary": "foot_pitch",
+   "preparation": [
+    "Поставьте камеру сбоку, низко и ближе обычного: стопа должна занимать заметную часть кадра.",
+    "Нужна обувь или носки, контрастные к полу.",
+    "Начните, стоя на полной стопе."
+   ],
+   "limitations": [
+    "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.",
+    "Пороги — инженерные параметры прототипа, а не нормативы.",
+    "Движение маленькое: при низком разрешении оно сравнимо с погрешностью точек стопы.",
+    "Модели без точек пятки и носка (MoveNet) для этого упражнения не подходят."
+   ],
+   "merge_sides": false,
+   "lead_leg": false,
+   "phases": {
+    "setup": "Примите исходное положение",
+    "start": "Исходное положение",
+    "outbound": "Подъём",
+    "peak": "Крайняя точка",
+    "inbound": "Опускание",
+    "hold": "Удержание",
+    "broken": "Положение потеряно",
+    "lost": "Наблюдение потеряно"
+   }
+  }
+ ],
+ "templates": {
+  "REP_INCOMPLETE": {
+   "category": "deviation",
+   "title": "Движение не завершено",
+   "text": "Движение не дошло до порога засчитывания, повторение не учтено. Продолжайте в комфортной амплитуде и проверьте положение камеры.",
+   "priority": 50
+  },
+  "REP_NO_RETURN": {
+   "category": "deviation",
+   "title": "Нет возврата в исходное положение",
+   "text": "Новое движение началось раньше, чем закончилось предыдущее. Возвращайтесь в исходное положение перед следующим повторением.",
+   "priority": 50
+  },
+  "REP_INTERRUPTED": {
+   "category": "observation",
+   "title": "Повторение прервано",
+   "text": "Наблюдение пропало во время движения, поэтому повторение не засчитано и не оценено.",
+   "priority": 60
+  },
+  "HOLD_SHORT": {
+   "category": "deviation",
+   "title": "Короткое удержание",
+   "text": "Интервал удержания короче заданного минимума и не засчитан.",
+   "priority": 45
+  },
+  "SQUAT_SHALLOW": {
+   "category": "deviation",
+   "title": "Небольшая глубина приседания",
+   "text": "Угол в колене остался больше установленного значения. Попробуйте опускаться чуть ниже, если это комфортно.",
+   "priority": 45
+  },
+  "SQUAT_TORSO_LEAN": {
+   "category": "deviation",
+   "title": "Корпус сильно наклонён",
+   "text": "Наклон корпуса вышел за установленный диапазон. Попробуйте держать корпус ровнее.",
+   "priority": 50
+  },
+  "SQUAT_FAST_UP": {
+   "category": "deviation",
+   "title": "Быстрый подъём",
+   "text": "Подъём занял меньше заданного времени. Попробуйте двигаться плавнее.",
+   "priority": 30
+  },
+  "PUSHUP_SHALLOW": {
+   "category": "deviation",
+   "title": "Небольшая глубина отжимания",
+   "text": "Угол в локте остался больше установленного значения. Опускайтесь ниже, если это комфортно.",
+   "priority": 45
+  },
+  "PUSHUP_HIP_SAG": {
+   "category": "deviation",
+   "title": "Таз опускается",
+   "text": "Таз оказался ниже линии плечо—голеностоп. Попробуйте удерживать тело на одной прямой.",
+   "priority": 55
+  },
+  "PUSHUP_HIP_HIGH": {
+   "category": "deviation",
+   "title": "Таз поднят",
+   "text": "Таз оказался выше линии плечо—голеностоп. Попробуйте удерживать тело на одной прямой.",
+   "priority": 50
+  },
+  "PUSHUP_FAST_UP": {
+   "category": "deviation",
+   "title": "Быстрый подъём",
+   "text": "Подъём занял меньше заданного времени. Попробуйте двигаться плавнее.",
+   "priority": 30
+  },
+  "LUNGE_SHALLOW": {
+   "category": "deviation",
+   "title": "Небольшая глубина выпада",
+   "text": "Угол в колене остался больше установленного значения. Сделайте шаг шире или опуститесь ниже, если это комфортно.",
+   "priority": 45
+  },
+  "LUNGE_TORSO_LEAN": {
+   "category": "deviation",
+   "title": "Корпус наклонён",
+   "text": "Наклон корпуса вышел за установленный диапазон. Попробуйте держать корпус вертикальнее.",
+   "priority": 50
+  },
+  "LUNGE_FAST_UP": {
+   "category": "deviation",
+   "title": "Быстрый возврат",
+   "text": "Возврат занял меньше заданного времени. Попробуйте двигаться плавнее.",
+   "priority": 30
+  },
+  "PLANK_HIP_SAG": {
+   "category": "deviation",
+   "title": "Таз опускается",
+   "text": "Таз ниже линии плечо—голеностоп дольше секунды. Попробуйте выровнять корпус.",
+   "priority": 55
+  },
+  "PLANK_HIP_HIGH": {
+   "category": "deviation",
+   "title": "Таз поднят",
+   "text": "Таз выше линии плечо—голеностоп дольше секунды. Попробуйте выровнять корпус.",
+   "priority": 50
+  },
+  "LATERAL_LOW": {
+   "category": "deviation",
+   "title": "Небольшая высота подъёма",
+   "text": "Амплитуда подъёма рук оказалась меньше установленного диапазона. Попробуйте выполнить движение в комфортной амплитуде и проверьте положение камеры.",
+   "priority": 45
+  },
+  "LATERAL_ASYMMETRY": {
+   "category": "deviation",
+   "title": "Руки на разной высоте",
+   "text": "Наблюдаемая высота левой и правой руки различается сильнее допуска. Поднимайте руки одновременно и встаньте ровно к камере.",
+   "priority": 50
+  },
+  "LATERAL_FAST_DOWN": {
+   "category": "deviation",
+   "title": "Быстрое опускание",
+   "text": "Опускание заняло меньше заданного времени. Опускайте руки плавнее.",
+   "priority": 30
+  },
+  "CURL_SHORT": {
+   "category": "deviation",
+   "title": "Неполное сгибание",
+   "text": "Угол в локте остался больше установленного значения. Сгибайте руку сильнее, если это комфортно.",
+   "priority": 45
+  },
+  "CURL_ELBOW_DRIFT": {
+   "category": "deviation",
+   "title": "Локоть отходит от корпуса",
+   "text": "Плечо отклонилось от корпуса больше допуска. Попробуйте держать локоть рядом с корпусом.",
+   "priority": 50
+  },
+  "CURL_FAST_DOWN": {
+   "category": "deviation",
+   "title": "Быстрое опускание",
+   "text": "Опускание заняло меньше заданного времени. Опускайте руку плавнее.",
+   "priority": 30
+  },
+  "OVERHEAD_LOW": {
+   "category": "deviation",
+   "title": "Руки подняты не полностью",
+   "text": "Амплитуда подъёма меньше установленной. Поднимите руки выше, если это комфортно.",
+   "priority": 45
+  },
+  "OVERHEAD_ASYMMETRY": {
+   "category": "deviation",
+   "title": "Руки на разной высоте",
+   "text": "Наблюдаемая высота левой и правой руки различается сильнее допуска.",
+   "priority": 50
+  },
+  "OVERHEAD_FAST_DOWN": {
+   "category": "deviation",
+   "title": "Быстрое опускание",
+   "text": "Опускание заняло меньше заданного времени. Опускайте руки плавнее.",
+   "priority": 30
+  },
+  "BEND_SHALLOW": {
+   "category": "deviation",
+   "title": "Небольшой наклон",
+   "text": "Наклон корпуса меньше установленного. Наклоняйтесь глубже, только если это комфортно.",
+   "priority": 45
+  },
+  "BEND_KNEES": {
+   "category": "deviation",
+   "title": "Колени согнуты",
+   "text": "Во время наклона колени согнуты сильнее заданного. Попробуйте держать ноги прямее.",
+   "priority": 45
+  },
+  "BEND_FAST_UP": {
+   "category": "deviation",
+   "title": "Быстрый подъём",
+   "text": "Подъём из наклона занял меньше заданного времени. Попробуйте двигаться плавнее.",
+   "priority": 35
+  },
+  "KNEE_LOW": {
+   "category": "deviation",
+   "title": "Колено поднято невысоко",
+   "text": "Колено осталось ниже рекомендуемого уровня. Поднимайте выше, если это комфортно.",
+   "priority": 45
+  },
+  "KNEE_NO_ALTERNATION": {
+   "category": "deviation",
+   "title": "Нет чередования ног",
+   "text": "Подряд поднята одна и та же нога. Чередуйте левую и правую.",
+   "priority": 40
+  },
+  "JACK_SMALL": {
+   "category": "deviation",
+   "title": "Неполный прыжок",
+   "text": "Руки или ноги разведены меньше установленного. Увеличьте размах, если это комфортно.",
+   "priority": 40
+  },
+  "JACK_DESYNC": {
+   "category": "deviation",
+   "title": "Руки и ноги не вместе",
+   "text": "Движения рук и ног разошлись по времени. Попробуйте замедлиться и выполнять их вместе.",
+   "priority": 40
+  },
+  "BRIDGE_LOW": {
+   "category": "deviation",
+   "title": "Таз поднят невысоко",
+   "text": "Таз не дошёл до рекомендуемого уровня. Поднимите выше, если это комфортно.",
+   "priority": 45
+  },
+  "BRIDGE_FAST_DOWN": {
+   "category": "deviation",
+   "title": "Быстрое опускание",
+   "text": "Опускание заняло меньше заданного времени. Опускайте таз плавнее.",
+   "priority": 30
+  },
+  "CALF_LOW": {
+   "category": "deviation",
+   "title": "Небольшой подъём пяток",
+   "text": "Наклон стопы меньше рекомендуемого. Поднимитесь выше и убедитесь, что стопа хорошо видна.",
+   "priority": 40
+  },
+  "CALF_FAST_DOWN": {
+   "category": "deviation",
+   "title": "Быстрое опускание",
+   "text": "Опускание заняло меньше заданного времени. Опускайте пятки плавнее.",
+   "priority": 30
+  },
+  "OBS_NO_PERSON": {
+   "category": "observation",
+   "title": "Человек не найден",
+   "text": "Встаньте в кадр целиком. Проверьте освещение и направление камеры.",
+   "priority": 70
+  },
+  "OBS_OUT_OF_FRAME": {
+   "category": "observation",
+   "title": "Часть тела вне кадра",
+   "text": "Отойдите от камеры или измените её положение, чтобы нужные суставы попали в кадр.",
+   "priority": 70
+  },
+  "OBS_LOW_VISIBILITY": {
+   "category": "observation",
+   "title": "Суставы видны плохо",
+   "text": "Измерения временно не оцениваются. Добавьте света или уберите предметы, закрывающие тело.",
+   "priority": 68
+  },
+  "OBS_BAD_VIEW": {
+   "category": "observation",
+   "title": "Похоже, ракурс не подходит",
+   "text": "Для этого упражнения нужен другой ракурс. Оценка ракурса приблизительная, техника пока не оценивается.",
+   "priority": 66
+  },
+  "OBS_UNSTABLE": {
+   "category": "observation",
+   "title": "Распознавание нестабильно",
+   "text": "Точки заметно дрожат. Улучшите освещение или подойдите ближе.",
+   "priority": 64
+  },
+  "OBS_TRACKING_LOST": {
+   "category": "observation",
+   "title": "Наблюдение потеряно",
+   "text": "Вернитесь в кадр. Счёт продолжится из исходного положения.",
+   "priority": 72
+  }
+ },
+ "status_codes": {
+  "no_person": "OBS_NO_PERSON",
+  "out_of_frame": "OBS_OUT_OF_FRAME",
+  "low_visibility": "OBS_LOW_VISIBILITY",
+  "bad_view": "OBS_BAD_VIEW",
+  "unstable": "OBS_UNSTABLE",
+  "tracking_lost": "OBS_TRACKING_LOST"
+ },
+ "labels": {
+  "status": {
+   "ok": "Наблюдение пригодно",
+   "no_person": "Человек не обнаружен",
+   "out_of_frame": "Часть тела вне кадра",
+   "low_visibility": "Суставы видны плохо",
+   "bad_view": "Неподходящий ракурс",
+   "unstable": "Нестабильное распознавание",
+   "tracking_lost": "Отслеживание потеряно"
+  },
+  "view": {
+   "side": "боковой",
+   "front": "фронтальный",
+   "oblique": "промежуточный",
+   "any": "любой",
+   "unknown": "не определён"
+  },
+  "side": {
+   "left": "левая",
+   "right": "правая",
+   "both": "обе",
+   "none": "—"
+  },
+  "rep": {
+   "complete": "завершено",
+   "incomplete": "не завершено",
+   "interrupted": "прервано"
+  },
+  "origin": {
+   "camera": "камера",
+   "video": "видеофайл",
+   "synthetic": "синтетические данные",
+   "replay": "повтор записи"
+  },
+  "landmark": {
+   "0": "нос",
+   "11": "левое плечо",
+   "12": "правое плечо",
+   "13": "левый локоть",
+   "14": "правый локоть",
+   "15": "левое запястье",
+   "16": "правое запястье",
+   "23": "левое бедро",
+   "24": "правое бедро",
+   "25": "левое колено",
+   "26": "правое колено",
+   "27": "левый голеностоп",
+   "28": "правый голеностоп",
+   "29": "левая пятка",
+   "30": "правая пятка",
+   "31": "левый носок",
+   "32": "правый носок"
+  },
+  "measure": {
+   "knee": "Угол колена",
+   "hip": "Угол тазобедренного сустава",
+   "elbow": "Угол локтя",
+   "upper_arm": "Угол плечо—корпус",
+   "arm": "Подъём руки",
+   "body_line": "Линия плечо—таз—голеностоп",
+   "hip_offset": "Смещение таза от прямой",
+   "foot_pitch": "Наклон стопы",
+   "heel_lift": "Высота пятки",
+   "knee_lift": "Высота колена",
+   "torso_inclination": "Наклон корпуса",
+   "stance": "Ширина постановки стоп",
+   "view_ratio": "Отношение ширины плеч к корпусу"
+  },
+  "suffix": {
+   "left": "левая сторона",
+   "right": "правая сторона",
+   "mean": "среднее",
+   "min": "меньший из двух",
+   "max": "больший из двух",
+   "asym": "разница сторон"
+  }
+ },
+ "plans": [
+  {
+   "id": "builtin-intro",
+   "title": "Знакомство с AI-Coach",
+   "description": "Короткая программа, чтобы проверить камеру и посмотреть на работу анализа. Общий пример, а не персональная или медицинская рекомендация.",
+   "origin": "builtin",
+   "exercises": [
+    {
+     "exercise_id": "squat",
+     "sets": 1,
+     "reps": 5,
+     "hold_seconds": null,
+     "rest_seconds": 20
+    },
+    {
+     "exercise_id": "lateral_raise",
+     "sets": 1,
+     "reps": 5,
+     "hold_seconds": null,
+     "rest_seconds": 20
+    },
+    {
+     "exercise_id": "biceps_curl",
+     "sets": 1,
+     "reps": 5,
+     "hold_seconds": null,
+     "rest_seconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-full-body",
+   "title": "Всё тело без оборудования",
+   "description": "Чередование упражнений на ноги, руки и корпус. Общий пример, а не персональная или медицинская рекомендация.",
+   "origin": "builtin",
+   "exercises": [
+    {
+     "exercise_id": "squat",
+     "sets": 3,
+     "reps": 10,
+     "hold_seconds": null,
+     "rest_seconds": 45
+    },
+    {
+     "exercise_id": "push_up",
+     "sets": 3,
+     "reps": 8,
+     "hold_seconds": null,
+     "rest_seconds": 60
+    },
+    {
+     "exercise_id": "lunge",
+     "sets": 2,
+     "reps": 10,
+     "hold_seconds": null,
+     "rest_seconds": 45
+    },
+    {
+     "exercise_id": "plank",
+     "sets": 2,
+     "reps": null,
+     "hold_seconds": 30,
+     "rest_seconds": 45
+    },
+    {
+     "exercise_id": "glute_bridge",
+     "sets": 2,
+     "reps": 12,
+     "hold_seconds": null,
+     "rest_seconds": 30
+    }
+   ]
+  },
+  {
+   "id": "builtin-cardio",
+   "title": "Короткое кардио",
+   "description": "Быстрые упражнения с небольшими паузами. Общий пример, а не персональная или медицинская рекомендация.",
+   "origin": "builtin",
+   "exercises": [
+    {
+     "exercise_id": "jumping_jack",
+     "sets": 3,
+     "reps": 20,
+     "hold_seconds": null,
+     "rest_seconds": 30
+    },
+    {
+     "exercise_id": "knee_raise",
+     "sets": 3,
+     "reps": 20,
+     "hold_seconds": null,
+     "rest_seconds": 30
+    },
+    {
+     "exercise_id": "squat",
+     "sets": 2,
+     "reps": 12,
+     "hold_seconds": null,
+     "rest_seconds": 30
+    }
+   ]
+  },
+  {
+   "id": "builtin-mobility",
+   "title": "Подвижность в перерыве",
+   "description": "Спокойные движения для перерыва в сидячей работе. Общий пример, а не персональная или медицинская рекомендация.",
+   "origin": "builtin",
+   "exercises": [
+    {
+     "exercise_id": "overhead_raise",
+     "sets": 2,
+     "reps": 10,
+     "hold_seconds": null,
+     "rest_seconds": 20
+    },
+    {
+     "exercise_id": "torso_bend",
+     "sets": 2,
+     "reps": 8,
+     "hold_seconds": null,
+     "rest_seconds": 20
+    },
+    {
+     "exercise_id": "calf_raise",
+     "sets": 2,
+     "reps": 12,
+     "hold_seconds": null,
+     "rest_seconds": 20
+    }
+   ]
+  }
+ ],
+ "models": {
+  "pose_landmarker_lite": {
+   "id": "pose_landmarker_lite",
+   "title": "MediaPipe Pose Landmarker Lite",
+   "version": "float16/1",
+   "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+   "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+   "size": 5777746
+  },
+  "pose_landmarker_full": {
+   "id": "pose_landmarker_full",
+   "title": "MediaPipe Pose Landmarker Full",
+   "version": "float16/1",
+   "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+   "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
+   "size": 9398198
+  }
+ },
+ "en": {
+  "Амплитуда меньше рекомендуемой": "Range is less than recommended",
+  "Амплитуда подъёма меньше установленной. Поднимите руки выше, если это комфортно.": "The raise is smaller than set. Raise your arms higher if it is comfortable.",
+  "Амплитуда подъёма рук оказалась меньше установленного диапазона. Попробуйте выполнить движение в комфортной амплитуде и проверьте положение камеры.": "The arms were raised less than the set range. Try the movement in a comfortable range and check the camera position.",
+  "Быстрое опускание": "Fast lowering",
+  "Быстрые упражнения с небольшими паузами. Общий пример, а не персональная или медицинская рекомендация.": "Fast exercises with short breaks. A general example, not personal or medical advice.",
+  "Быстрый возврат": "Fast return",
+  "Быстрый подъём": "Fast rise",
+  "В кадр должны попадать плечи, таз, колени и стопы.": "Shoulders, hips, knees and feet must be in the frame.",
+  "В наклоне голова и плечи должны оставаться в кадре.": "Your head and shoulders must stay in the frame while bending.",
+  "В положении лёжа модель позы ошибается чаще, чем стоя.": "The pose model makes more mistakes with a lying person than with a standing one.",
+  "Ведущая нога определяется, только если видны оба колена.": "The leading leg is detected only if both knees are visible.",
+  "Вернитесь в кадр. Счёт продолжится из исходного положения.": "Return to the frame. Counting continues from the start position.",
+  "Во время наклона колени согнуты сильнее заданного. Попробуйте держать ноги прямее.": "Knees were bent more than set during the bend. Try to keep your legs straighter.",
+  "Возврат быстрее заданного темпа": "Returning faster than the set tempo",
+  "Возврат занял меньше заданного времени. Попробуйте двигаться плавнее.": "The return took less than the set time. Try to move more smoothly.",
+  "Встаньте боком или вполоборота к камере, руки опущены.": "Stand sideways or half-turned to the camera with your arms down.",
+  "Встаньте боком к камере, ноги прямые.": "Stand sideways to the camera with straight legs.",
+  "Встаньте в кадр целиком. Проверьте освещение и направление камеры.": "Stand fully in the frame. Check the lighting and camera direction.",
+  "Встаньте лицом к камере на расстоянии 2–3 метра.": "Face the camera from 2–3 metres away.",
+  "Встаньте лицом к камере так, чтобы над головой оставалось место для рук.": "Face the camera and leave room for your arms above your head.",
+  "Встаньте лицом к камере; поднятые руки и расставленные ноги должны помещаться в кадр.": "Face the camera; raised arms and spread legs must fit in the frame.",
+  "Встаньте прямо, стопы вместе.": "Stand straight with your feet together.",
+  "Встаньте так, чтобы были видны таз и оба колена.": "Stand so that your hips and both knees are visible.",
+  "Всё тело без оборудования": "Full body without equipment",
+  "Всё тело от головы до стоп должно быть в кадре.": "The whole body from head to feet must be in the frame.",
+  "Всё тело от плеч до стоп должно быть в кадре.": "The whole body from shoulders to feet must be in the frame.",
+  "Выпады": "Lunges",
+  "Высота колена": "Knee height",
+  "Высота колена измеряется в долях длины корпуса, а не в сантиметрах.": "Knee height is measured in torso lengths, not in centimetres.",
+  "Высота пятки": "Heel height",
+  "Выход из крайней точки": "Leaving the extreme point",
+  "Глубина меньше рекомендуемой": "Depth is less than recommended",
+  "Грудь и руки": "Chest and arms",
+  "Дальняя от камеры нога закрыта, анализируется ближняя.": "The far leg is hidden from the camera, so the near leg is analysed.",
+  "Движение маленькое: при низком разрешении оно сравнимо с погрешностью точек стопы.": "The movement is small: at low resolution it is comparable to the error of the foot points.",
+  "Движение не дошло до порога засчитывания, повторение не учтено. Продолжайте в комфортной амплитуде и проверьте положение камеры.": "The movement did not reach the counting threshold, the rep was not counted. Continue in a comfortable range and check the camera position.",
+  "Движение не завершено": "Movement not completed",
+  "Движение неполное": "Movement is incomplete",
+  "Движения рук и ног разошлись по времени. Попробуйте замедлиться и выполнять их вместе.": "Arm and leg movements drifted apart in time. Try to slow down and do them together.",
+  "Для этого упражнения нужен другой ракурс. Оценка ракурса приблизительная, техника пока не оценивается.": "This exercise needs a different view. The view estimate is approximate, technique is not assessed for now.",
+  "Допустимая потеря наблюдения": "Allowed loss of observation",
+  "Допустимая разница сторон": "Allowed side difference",
+  "Допустимое провисание таза": "Allowed hip sag",
+  "Допустимое рассогласование рук и ног": "Allowed mismatch of arms and legs",
+  "Допустимый подъём таза": "Allowed hip rise",
+  "Если руки уходят вперёд, подъём в кадре выглядит меньше.": "If the arms move forward, the raise looks smaller in the frame.",
+  "Знакомство с AI-Coach": "Getting to know AI-Coach",
+  "Изгиб поясницы по трём точкам не измеряется, виден только сдвиг таза.": "Lower back bending cannot be measured from three points, only the hip offset is visible.",
+  "Измерения временно не оцениваются. Добавьте света или уберите предметы, закрывающие тело.": "Measurements are paused. Add light or remove objects that hide the body.",
+  "Интервал удержания короче заданного минимума и не засчитан.": "The hold interval is shorter than the set minimum and was not counted.",
+  "Исходное положение": "Start position",
+  "Камеру поставьте низко, чтобы были видны плечи, таз и колени.": "Place the camera low so that shoulders, hips and knees are visible.",
+  "Кардио": "Cardio",
+  "Колени согнуты": "Knees are bent",
+  "Колени согнуты сильнее заданного": "Knees bent more than set",
+  "Колено осталось ниже рекомендуемого уровня. Поднимайте выше, если это комфортно.": "The knee stayed below the recommended level. Raise it higher if it is comfortable.",
+  "Колено поднято невысоко": "Knee raised low",
+  "Колено поднято ниже рекомендуемого": "Knee raised lower than recommended",
+  "Короткая программа, чтобы проверить камеру и посмотреть на работу анализа. Общий пример, а не персональная или медицинская рекомендация.": "A short program to check the camera and see the analysis at work. A general example, not personal or medical advice.",
+  "Короткое кардио": "Short cardio",
+  "Короткое удержание": "Short hold",
+  "Корпус": "Core",
+  "Корпус наклонён": "Torso is leaning",
+  "Корпус наклонён сильнее заданного": "Torso leans more than set",
+  "Корпус сильно наклонён": "Strong torso lean",
+  "Крайняя точка": "Extreme point",
+  "Линия плечо—таз—голеностоп": "Shoulder, hip and ankle line",
+  "Локоть и кисть рабочей руки должны быть видны всё время.": "The elbow and hand of the working arm must stay visible.",
+  "Локоть отходит от корпуса": "Elbow moves away from the torso",
+  "Лягте на спину боком к камере, согните колени, стопы на полу.": "Lie on your back sideways to the camera, bend your knees, feet on the floor.",
+  "Минимальная длительность повторения": "Minimum rep duration",
+  "Минимальное время возврата": "Minimum return time",
+  "Минимальный засчитанный интервал": "Minimum counted interval",
+  "Модели без точек пятки и носка (MoveNet) для этого упражнения не подходят.": "Models without heel and toe points (MoveNet) do not suit this exercise.",
+  "Наблюдаемая высота левой и правой руки различается сильнее допуска.": "The observed heights of the left and right arms differ more than allowed.",
+  "Наблюдаемая высота левой и правой руки различается сильнее допуска. Поднимайте руки одновременно и встаньте ровно к камере.": "The observed heights of the left and right arms differ more than allowed. Raise your arms together and face the camera squarely.",
+  "Наблюдение потеряно": "Observation lost",
+  "Наблюдение пригодно": "Observation is usable",
+  "Наблюдение пропало во время движения, поэтому повторение не засчитано и не оценено.": "Observation was lost during the movement, so the rep was neither counted nor assessed.",
+  "Наибольшее отведение локтя от корпуса": "Largest elbow distance from the torso",
+  "Наибольший наклон корпуса": "Largest torso lean",
+  "Наименьший наклон корпуса от вертикали": "Smallest torso lean from vertical",
+  "Наименьший угол колена": "Smallest knee angle",
+  "Наклон корпуса": "Torso lean",
+  "Наклон корпуса вперёд и возвращение в вертикальное положение.": "Bending the torso forward and returning upright.",
+  "Наклон корпуса вышел за установленный диапазон. Попробуйте держать корпус вертикальнее.": "Torso lean went beyond the set range. Try to keep your torso more vertical.",
+  "Наклон корпуса вышел за установленный диапазон. Попробуйте держать корпус ровнее.": "Torso lean went beyond the set range. Try to keep your torso more upright.",
+  "Наклон корпуса меньше установленного. Наклоняйтесь глубже, только если это комфортно.": "The torso bend is smaller than set. Bend deeper only if it is comfortable.",
+  "Наклон меньше рекомендуемого": "Bend is less than recommended",
+  "Наклон стопы": "Foot tilt",
+  "Наклон стопы меньше рекомендуемого. Поднимитесь выше и убедитесь, что стопа хорошо видна.": "The foot tilt is less than recommended. Rise higher and make sure the foot is clearly visible.",
+  "Наклоны корпуса": "Torso bends",
+  "Напряжение мышц и прогиб поясницы по видео не определяются.": "Muscle tension and lower back arch cannot be detected from video.",
+  "Начало движения": "Movement start",
+  "Начните в положении стопы вместе, руки внизу.": "Start with your feet together and arms down.",
+  "Начните из положения стоя и задержитесь на полсекунды.": "Start standing and hold still for half a second.",
+  "Начните из упора на прямых руках.": "Start in a support on straight arms.",
+  "Начните с опущенных рук.": "Start with your arms down.",
+  "Начните, стоя на полной стопе.": "Start standing on the whole foot.",
+  "Небольшая высота подъёма": "Low raise",
+  "Небольшая глубина выпада": "Shallow lunge",
+  "Небольшая глубина отжимания": "Shallow push-up",
+  "Небольшая глубина приседания": "Shallow squat",
+  "Небольшой наклон": "Small bend",
+  "Небольшой подъём пяток": "Low heel raise",
+  "Неподходящий ракурс": "Unsuitable view",
+  "Неполное сгибание": "Incomplete bend",
+  "Неполный прыжок": "Incomplete jump",
+  "Нестабильное распознавание": "Unstable recognition",
+  "Нет возврата в исходное положение": "No return to the start position",
+  "Нет чередования ног": "Legs do not alternate",
+  "Новое движение началось раньше, чем закончилось предыдущее. Возвращайтесь в исходное положение перед следующим повторением.": "A new movement began before the previous one ended. Return to the start position before the next rep.",
+  "Ноги": "Legs",
+  "Нужна обувь или носки, контрастные к полу.": "Wear shoes or socks that contrast with the floor.",
+  "Одновременное сгибание двух рук считается одним повторением.": "Bending both arms at once counts as one rep.",
+  "Опускание": "Lowering",
+  "Опускание быстрее заданного темпа": "Lowering faster than the set tempo",
+  "Опускание заняло меньше заданного времени. Опускайте пятки плавнее.": "Lowering took less than the set time. Lower your heels more smoothly.",
+  "Опускание заняло меньше заданного времени. Опускайте руки плавнее.": "Lowering took less than the set time. Lower your arms more smoothly.",
+  "Опускание заняло меньше заданного времени. Опускайте руку плавнее.": "Lowering took less than the set time. Lower your arm more smoothly.",
+  "Опускание заняло меньше заданного времени. Опускайте таз плавнее.": "Lowering took less than the set time. Lower your hips more smoothly.",
+  "Отжимания": "Push-ups",
+  "Отношение ширины плеч к корпусу": "Shoulder width to torso ratio",
+  "Отойдите от камеры или измените её положение, чтобы нужные суставы попали в кадр.": "Step away from the camera or move it so that the required joints are in the frame.",
+  "Отслеживание потеряно": "Tracking lost",
+  "Планка": "Plank",
+  "Плечи": "Shoulders",
+  "Плечо отклонилось от корпуса больше допуска. Попробуйте держать локоть рядом с корпусом.": "The upper arm moved away from the torso more than allowed. Try to keep your elbow near your torso.",
+  "Повторение прервано": "Rep interrupted",
+  "Подвижность в перерыве": "Mobility break",
+  "Поднимайте колени по очереди, каждый раз ставя стопу на пол.": "Raise your knees in turn and put the foot on the floor each time.",
+  "Поднятые руки должны полностью помещаться в кадр.": "Raised arms must fit fully in the frame.",
+  "Подряд поднята одна и та же нога": "The same leg raised twice in a row",
+  "Подряд поднята одна и та же нога. Чередуйте левую и правую.": "The same leg was raised twice in a row. Alternate left and right.",
+  "Подтверждение начала": "Start confirmation",
+  "Подтверждение прерывания": "Break confirmation",
+  "Подтверждение смены фазы": "Phase change confirmation",
+  "Подъём": "Rising",
+  "Подъём быстрее заданного темпа": "Rising faster than the set tempo",
+  "Подъём занял меньше заданного времени. Попробуйте двигаться плавнее.": "The rise took less than the set time. Try to move more smoothly.",
+  "Подъём из наклона занял меньше заданного времени. Попробуйте двигаться плавнее.": "Rising from the bend took less than the set time. Try to move more smoothly.",
+  "Подъём обеих рук над головой и возвращение вниз.": "Raising both arms overhead and lowering them.",
+  "Подъём обеих рук через стороны до уровня плеч.": "Raising both arms sideways to shoulder level.",
+  "Подъём пяток над опорой и плавное опускание.": "Raising the heels above the floor and lowering them smoothly.",
+  "Подъём руки": "Arm raise",
+  "Подъём таза лёжа на спине с согнутыми коленями.": "Raising the hips while lying on the back with bent knees.",
+  "Подъёмы коленей": "Knee raises",
+  "Подъёмы на носки": "Calf raises",
+  "Подъёмы рук в стороны": "Lateral raises",
+  "Подъёмы рук вверх": "Overhead raises",
+  "Положение колена относительно носка не оценивается как ошибка.": "Knee position relative to the toe is not treated as an error.",
+  "Положение лопаток и поясницы не определяется.": "The position of shoulder blades and lower back is not detected.",
+  "Положение потеряно": "Position lost",
+  "Поочерёдный подъём коленей. Каждый подъём считается отдельным повторением.": "Raising the knees in turn. Every raise is a separate rep.",
+  "Порог засчитывания": "Counting threshold",
+  "Пороги — инженерные параметры прототипа, а не нормативы.": "Thresholds are engineering parameters of a prototype, not norms.",
+  "После каждого выпада возвращайтесь в положение стоя.": "Return to standing after every lunge.",
+  "Поставьте камеру сбоку на уровне пояса, на расстоянии 2–3 метра.": "Place the camera at your side at waist height, 2–3 metres away.",
+  "Поставьте камеру сбоку невысоко над полом, на расстоянии 2–3 метра.": "Place the camera at your side low above the floor, 2–3 metres away.",
+  "Поставьте камеру сбоку невысоко над полом.": "Place the camera at your side low above the floor.",
+  "Поставьте камеру сбоку, низко и ближе обычного: стопа должна занимать заметную часть кадра.": "Place the camera at your side, low and closer than usual: the foot must take up a noticeable part of the frame.",
+  "Поставьте камеру сбоку, чтобы весь шаг помещался в кадр.": "Place the camera at your side so that the whole step fits in the frame.",
+  "Похоже, ракурс не подходит": "The view may be unsuitable",
+  "При фронтальной съёмке движение направлено к камере и угол локтя занижается.": "In a front view the movement points at the camera and the elbow angle is underestimated.",
+  "При частоте ниже 15 кадров в секунду быстрые прыжки могут теряться.": "Below 15 frames per second fast jumps may be missed.",
+  "Примите исходное положение": "Take the start position",
+  "Примите положение планки: отсчёт начнётся через полсекунды.": "Take the plank position: timing starts after half a second.",
+  "Приседания": "Squats",
+  "Прыжки с одновременным разведением ног и подъёмом рук.": "Jumps with legs spreading and arms rising together.",
+  "Пятки подняты ниже рекомендуемого": "Heels raised lower than recommended",
+  "Распознавание нестабильно": "Recognition is unstable",
+  "Рекомендуемая высота": "Recommended height",
+  "Рекомендуемая высота колена": "Recommended knee height",
+  "Рекомендуемая глубина (угол колена)": "Recommended depth (knee angle)",
+  "Рекомендуемая глубина (угол локтя)": "Recommended depth (elbow angle)",
+  "Рекомендуемая полнота движения": "Recommended completeness",
+  "Рекомендуемое сгибание (угол локтя)": "Recommended bend (elbow angle)",
+  "Рекомендуемый наклон": "Recommended bend",
+  "Рекомендуемый подъём (наклон стопы)": "Recommended rise (foot tilt)",
+  "Рекомендуемый подъём (угол таза)": "Recommended rise (hip angle)",
+  "Руки вверху": "Arms up",
+  "Руки внизу": "Arms down",
+  "Руки и ноги движутся не вместе": "Arms and legs do not move together",
+  "Руки и ноги не вместе": "Arms and legs out of step",
+  "Руки или ноги разведены меньше установленного. Увеличьте размах, если это комфортно.": "Arms or legs were spread less than set. Make the movement wider if it is comfortable.",
+  "Руки можно сгибать вместе или по очереди.": "You can bend the arms together or in turn.",
+  "Руки на разной высоте": "Arms at different heights",
+  "Руки подняты на разную высоту": "Arms raised to different heights",
+  "Руки подняты не полностью": "Arms not fully raised",
+  "Руки подняты ниже рекомендуемого": "Arms raised lower than recommended",
+  "Сгибание меньше рекомендуемого": "Bend is less than recommended",
+  "Сгибание ног до заданной глубины и возвращение в положение стоя.": "Bending the legs to a set depth and returning to standing.",
+  "Сгибание рук": "Arm curls",
+  "Сгибание рук в локтях. Левая и правая рука анализируются отдельно.": "Bending the arms at the elbows. Left and right arms are analysed separately.",
+  "Сгибание рук в упоре лёжа с контролем линии корпуса.": "Bending the arms in a prone support while controlling the torso line.",
+  "Смещение таза от прямой": "Hip offset from the line",
+  "Спокойные движения для перерыва в сидячей работе. Общий пример, а не персональная или медицинская рекомендация.": "Calm movements for a break from sitting. A general example, not personal or medical advice.",
+  "Стопы вместе (в долях корпуса)": "Feet together (in torso lengths)",
+  "Стопы врозь (в долях корпуса)": "Feet apart (in torso lengths)",
+  "Суставы видны плохо": "Joints are poorly visible",
+  "Таз выше линии плечо—голеностоп": "Hips above the shoulder to ankle line",
+  "Таз выше линии плечо—голеностоп дольше секунды. Попробуйте выровнять корпус.": "Hips stay above the shoulder to ankle line for more than a second. Try to straighten your body.",
+  "Таз не дошёл до рекомендуемого уровня. Поднимите выше, если это комфортно.": "Hips did not reach the recommended level. Raise them higher if it is comfortable.",
+  "Таз ниже линии плечо—голеностоп": "Hips below the shoulder to ankle line",
+  "Таз ниже линии плечо—голеностоп дольше секунды. Попробуйте выровнять корпус.": "Hips stay below the shoulder to ankle line for more than a second. Try to straighten your body.",
+  "Таз оказался выше линии плечо—голеностоп. Попробуйте удерживать тело на одной прямой.": "Hips were above the shoulder to ankle line. Try to keep your body in one straight line.",
+  "Таз оказался ниже линии плечо—голеностоп. Попробуйте удерживать тело на одной прямой.": "Hips were below the shoulder to ankle line. Try to keep your body in one straight line.",
+  "Таз опускается": "Hips are sagging",
+  "Таз поднят": "Hips are raised",
+  "Таз поднят невысоко": "Hips raised low",
+  "Таз поднят ниже рекомендуемого": "Hips raised lower than recommended",
+  "Точки заметно дрожат. Улучшите освещение или подойдите ближе.": "The points are shaking noticeably. Improve the lighting or come closer.",
+  "Углы измеряются в плоскости кадра: при повороте тела к камере они искажаются.": "Angles are measured in the image plane: turning towards the camera distorts them.",
+  "Угол в колене остался больше установленного значения. Попробуйте опускаться чуть ниже, если это комфортно.": "The knee angle stayed larger than the set value. Try going a little lower if it is comfortable.",
+  "Угол в колене остался больше установленного значения. Сделайте шаг шире или опуститесь ниже, если это комфортно.": "The knee angle stayed larger than the set value. Take a wider step or go lower if it is comfortable.",
+  "Угол в локте остался больше установленного значения. Опускайтесь ниже, если это комфортно.": "The elbow angle stayed larger than the set value. Go lower if it is comfortable.",
+  "Угол в локте остался больше установленного значения. Сгибайте руку сильнее, если это комфортно.": "The elbow angle stayed larger than the set value. Bend your arm more if it is comfortable.",
+  "Угол колена": "Knee angle",
+  "Угол локтя": "Elbow angle",
+  "Угол плечо—корпус": "Shoulder to torso angle",
+  "Угол тазобедренного сустава": "Hip angle",
+  "Угол, при котором удержание прерывается": "Angle that breaks the hold",
+  "Удержание": "Hold",
+  "Удержание корпуса на одной линии. Вместо повторений считаются интервалы удержания.": "Holding the torso in one line. Hold intervals are counted instead of reps.",
+  "Форма спины по точкам плеч и таза не определяется.": "The shape of the back cannot be detected from shoulder and hip points.",
+  "Часть тела вне кадра": "Part of the body is out of frame",
+  "Человек не найден": "Person not found",
+  "Человек не обнаружен": "No person detected",
+  "Чередование упражнений на ноги, руки и корпус. Общий пример, а не персональная или медицинская рекомендация.": "Alternating exercises for legs, arms and core. A general example, not personal or medical advice.",
+  "Шаг со сгибанием обеих ног и возвращение в исходное положение.": "A step with both legs bending and a return to the start position.",
+  "Ширина постановки стоп": "Stance width",
+  "Ягодичный мостик": "Glute bridge",
+  "боковой": "side",
+  "больший из двух": "larger of the two",
+  "видеофайл": "video file",
+  "завершено": "completed",
+  "камера": "camera",
+  "левая": "left",
+  "левая пятка": "left heel",
+  "левая сторона": "left side",
+  "левое бедро": "left hip",
+  "левое запястье": "left wrist",
+  "левое колено": "left knee",
+  "левое плечо": "left shoulder",
+  "левый голеностоп": "left ankle",
+  "левый локоть": "left elbow",
+  "левый носок": "left toe",
+  "любой": "any",
+  "меньший из двух": "smaller of the two",
+  "не завершено": "incomplete",
+  "не определён": "unknown",
+  "нос": "nose",
+  "обе": "both",
+  "повтор записи": "recording replay",
+  "правая": "right",
+  "правая пятка": "right heel",
+  "правая сторона": "right side",
+  "правое бедро": "right hip",
+  "правое запястье": "right wrist",
+  "правое колено": "right knee",
+  "правое плечо": "right shoulder",
+  "правый голеностоп": "right ankle",
+  "правый локоть": "right elbow",
+  "правый носок": "right toe",
+  "прервано": "interrupted",
+  "промежуточный": "oblique",
+  "разница сторон": "side difference",
+  "синтетические данные": "synthetic data",
+  "среднее": "average",
+  "фронтальный": "front"
+ },
+ "icons": {
+  "home": "<path d=\"M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z\"/>",
+  "live": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M6.5 17.5a7.8 7.8 0 0 1 0-11M17.5 6.5a7.8 7.8 0 0 1 0 11\"/>",
+  "body": "<circle cx=\"12\" cy=\"4.8\" r=\"1.8\"/><path d=\"M12 7v6.5M12 13.5 8.5 20M12 13.5l3.5 6.5M6.5 10h11\"/>",
+  "plan": "<path d=\"M8 6.5h12M8 12h12M8 17.5h12\"/><path d=\"m3.5 6.5.9.9 1.6-1.8M3.5 12l.9.9L6 11.1M4 17.5h1.5\"/>",
+  "film": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"2\"/><path d=\"m10.5 9.5 4 2.5-4 2.5z\"/>",
+  "history": "<path d=\"M4.2 12a7.8 7.8 0 1 0 2.5-5.7L4.2 8.5\"/><path d=\"M4 4.5v4h4M12 8v4.3l2.8 1.7\"/>",
+  "chart": "<path d=\"M4 4v15a1 1 0 0 0 1 1h15\"/><path d=\"m7.5 14.5 3.7-4.2 3 2.7 4.8-6\"/>",
+  "chat": "<path d=\"M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 4v-4H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z\"/><path d=\"M8 9h8M8 12h5\"/>",
+  "lab": "<path d=\"M9.5 4h5M10.5 4v5.5L5.3 18a1.4 1.4 0 0 0 1.2 2h11a1.4 1.4 0 0 0 1.2-2l-5.2-8.5V4\"/><path d=\"M8 15h8\"/>",
+  "settings": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>",
+  "pulse": "<path d=\"M3 12h4l2.5-6 4.5 12 2.5-6H21\"/>",
+  "help": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.7 9.6a2.4 2.4 0 1 1 3.3 2.3c-.7.3-1 .8-1 1.6M12 16.5v.1\"/>",
+  "play": "<path d=\"M7.5 5.2v13.6L18.5 12z\"/>",
+  "pause": "<path d=\"M8.5 5.5v13M15.5 5.5v13\"/>",
+  "stop": "<rect x=\"6.5\" y=\"6.5\" width=\"11\" height=\"11\" rx=\"1.5\"/>",
+  "back": "<path d=\"M14.5 6 8.5 12l6 6\"/>",
+  "forward": "<path d=\"m9.5 6 6 6-6 6\"/>",
+  "prev_frame": "<path d=\"M16.5 6 9.5 12l7 6zM7 6v12\"/>",
+  "next_frame": "<path d=\"m7.5 6 7 6-7 6zM17 6v12\"/>",
+  "up": "<path d=\"m6 14.5 6-6 6 6\"/>",
+  "down": "<path d=\"m6 9.5 6 6 6-6\"/>",
+  "add": "<path d=\"M12 5v14M5 12h14\"/>",
+  "trash": "<path d=\"M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.2 10.5v5.5M13.8 10.5v5.5\"/>",
+  "edit": "<path d=\"M5 19l.8-3.8L16 5l3 3L8.8 18.2zM14 7l3 3\"/>",
+  "download": "<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>",
+  "folder": "<path d=\"M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17z\"/>",
+  "check": "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>",
+  "warning": "<path d=\"M12 4.5 21 19.5H3zM12 10v4.5M12 17v.1\"/>",
+  "error": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"m9 9 6 6M15 9l-6 6\"/>",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5.5M12 7.7v.1\"/>",
+  "camera": "<rect x=\"3\" y=\"6.5\" width=\"12.5\" height=\"11\" rx=\"2\"/><path d=\"m15.5 11 5.5-3v8l-5.5-3z\"/>",
+  "camera_off": "<path d=\"M9 6.5h4.5a2 2 0 0 1 2 2V11l5.5-3v8M15 17.5H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 1.5-1.9M4 4l16 16\"/>",
+  "record": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\" fill=\"currentColor\"/>",
+  "search": "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m15.5 15.5 4.5 4.5\"/>",
+  "refresh": "<path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 2.1\"/><path d=\"M19.5 4.5v4.3h-4.3\"/>",
+  "close": "<path d=\"m6.5 6.5 11 11M17.5 6.5l-11 11\"/>",
+  "send": "<path d=\"M4.5 5 20 12 4.5 19l2-7zM6.5 12H13\"/>",
+  "timer": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9v4.3l2.5 1.5M9.5 3h5\"/>",
+  "flag": "<path d=\"M6 20.5V4.5h11l-2 4 2 4H6\"/>",
+  "compare": "<path d=\"M4 16c3 0 3-9 7-9s4 9 9 9\"/><path d=\"M4 18.5c4 0 5-7 8.5-7s3.5 7 7.5 7\" stroke-dasharray=\"2 2.5\"/>",
+  "volume": "<path d=\"M4.5 9.5v5H8l4.5 4V5.5L8 9.5zM16 9a4.3 4.3 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11\"/>",
+  "mute": "<path d=\"M4.5 9.5v5H8l4.5 4V5.5L8 9.5zM16 9.5l5 5M21 9.5l-5 5\"/>",
+  "copy": "<rect x=\"8.5\" y=\"8.5\" width=\"11\" height=\"11\" rx=\"1.5\"/><path d=\"M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5\"/>"
+ },
+ "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"15\" fill=\"#0B1018\"/><path d=\"M15 47 27 34 24 20\" fill=\"none\" stroke=\"#F1F5F9\" stroke-width=\"5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M27 34 47 38\" fill=\"none\" stroke=\"#38BDF8\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M37.8 36.2A11 11 0 0 0 25.4 24\" fill=\"none\" stroke=\"#A3E635\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"27\" cy=\"34\" r=\"5\" fill=\"#A3E635\"/><circle cx=\"24\" cy=\"18\" r=\"4\" fill=\"#F1F5F9\"/><circle cx=\"48\" cy=\"38\" r=\"4\" fill=\"#38BDF8\"/><circle cx=\"15\" cy=\"47\" r=\"4\" fill=\"#F1F5F9\"/></svg>"
+}

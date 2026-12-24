@@ -1,0 +1,33 @@
+name: Проверка отправки
+on: { push: { branches: [check-send] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: windows-latest
+    steps:
+      - name: Код
+        shell: bash
+        run: git clone --quiet --depth 1 --branch check-send "https://github.com/$GITHUB_REPOSITORY" . && rm -rf .git
+      - shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString(); git --version
+          git init -q --bare "$env:TEMP\a.git"
+          git init -q --bare --object-format=sha256 "$env:TEMP\b.git"
+          git clone -q "$env:TEMP\b.git" "$env:TEMP\w"; cd "$env:TEMP\w"; Set-Content README.md old; Set-Content extra.txt x; git add .; git -c user.name=x -c user.email=x@x commit -qm Initial; git push -q origin HEAD:main; git -C "$env:TEMP\b.git" symbolic-ref HEAD refs/heads/main
+          cd "$env:GITHUB_WORKSPACE\отправка"
+          .\send.ps1 -Target team -Url "$env:TEMP\a.git" -Yes
+          "код $LASTEXITCODE"
+          cmd /c "echo.| 2_Отправить_комиссии.cmd < NUL"
+      - shell: bash
+        if: always()
+        run: |
+          cd отправка; export T=$(cygpath "$TEMP")
+          cat настройки.txt
+          sed -i "s|^репозиторий_комиссии =.*|репозиторий_комиссии = $(cygpath -m "$TEMP")/b.git|" настройки.txt
+          powershell -NoProfile -ExecutionPolicy Bypass -File send.ps1 -Target commission -Yes; echo "код $?"
+          echo новое >> репозиторий_комиссии/CHANGELOG.md
+          powershell -NoProfile -ExecutionPolicy Bypass -File send.ps1 -Target commission -Message 'Исправлена "опечатка" в журнале'; echo "код $?"
+          powershell -NoProfile -ExecutionPolicy Bypass -File send.ps1 -Target commission -Message x; echo "код $?"
+          for r in a b; do git -c core.quotepath=off -C "$T/$r.git" log main --format='%h %an <%ae> | %s | %b' --stat=60 | grep -vE '^ .*\|' ; git -C "$T/$r.git" ls-tree -r main | wc -l; done
+          git -C "$T/a.git" ls-tree -r main | grep '\.sh'; git -C "$T/b.git" ls-tree --name-only main
+          for p in "a команды" "b комиссии"; do set -- $p; (cd "репозиторий_$2"; git status --short | head; echo "файлов $(find . -type f -not -path './.git/*' | wc -l)"); done

@@ -1,0 +1,59 @@
+{
+ "schema": "ai-coach/ground-truth",
+ "annotation": {
+  "schema_version": 1,
+  "id": "dvids-548443",
+  "source_id": "dvids:548443",
+  "source_label": "DVIDS video 548443",
+  "exercise_id": "squat",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
+  "repetition_count": 5,
+  "intervals": [
+   {
+    "kind": "exercise",
+    "label": "",
+    "start": 16.5,
+    "end": 31.6,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "1",
+    "start": 17.2,
+    "end": 18.9,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "2",
+    "start": 20.1,
+    "end": 22.0,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "3",
+    "start": 23.1,
+    "end": 25.0,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "4",
+    "start": 26.1,
+    "end": 28.0,
+    "comment": ""
+   },
+   {
+    "kind": "repetition",
+    "label": "5",
+    "start": 29.1,
+    "end": 31.0,
+    "comment": ""
+   }
+  ],
+  "reference_measurements": {},
+  "comment": "Точность границ около ±0,3 с.",
+  "created_at": "2026-12-22T20:30:00Z"
+ }
+}

@@ -1,0 +1,48 @@
+﻿Один блок — один коммит. Строка с «#» — заголовок, обычный текст — пояснение, строка с «+» — папка или файл.
+Последний блок без «+» забирает всё, что осталось.
+
+# AI-Coach 2.0.0: описание проекта, команда и лицензия
+Участники: Платонов Артём Ильич, Сухарев Александр Алексеевич. Куратор: Сухарев Александр Алексеевич.
++ README.md
++ LICENSE
++ THIRD_PARTY_NOTICES.md
++ assets
++ .gitignore
++ .gitattributes
+
+# Проектная работа и презентация
++ Документы
+
+# Лаборатория: алгоритм подсчёта, опыты и данные для проверки
+Двенадцать упражнений, пороги и правила. Подсчёт проверен на семи записях с разметкой.
++ src
++ configs
++ models
++ packaging
++ datasets
++ pyproject.toml
++ requirements.lock
+
+# Сайт: тренировка с камеры, трёхмерный человек и полигон
++ web/src
++ web/public
++ web/scripts
++ web/index.html
++ web/previews.html
++ web/package.json
++ web/package-lock.json
++ web/tsconfig.json
++ web/vite.config.ts
++ web/.gitignore
+
+# Программа для Windows
++ desktop
+
+# Автоматические проверки и сборка
+Сборка сайта и установщика: Actions, «Сборка сайта и программы», Run workflow.
++ tests
++ web
++ scripts
++ .github
+
+# Техническая документация
