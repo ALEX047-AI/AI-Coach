@@ -188,7 +188,7 @@ dialog::backdrop { background: rgb(3 7 12 / 0.65); }
 .chart .dot { fill: var(--violet); stroke: var(--surface); stroke-width: 2; }
 
 /* Неделя */
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; text-align: center; font-size: 0.875rem; color: var(--muted); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; text-align: center; white-space: nowrap; font-size: 0.875rem; color: var(--muted); }
 .week i { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; margin: 0 auto 4px; border-radius: 50%; border: 2px solid var(--line); }
 .week .on i { background: var(--sport); border-color: var(--sport); color: var(--surface); }
 .week .today { color: var(--text); font-weight: 600; }
