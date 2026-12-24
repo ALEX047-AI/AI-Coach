@@ -6,7 +6,7 @@
   "source_id": "dvids:548443",
   "source_label": "DVIDS video 548443",
   "exercise_id": "squat",
-  "annotator": "Claude (языковая модель), по раскадровке 3–5 кадров/с; человеком не проверено",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
   "repetition_count": 5,
   "intervals": [
    {

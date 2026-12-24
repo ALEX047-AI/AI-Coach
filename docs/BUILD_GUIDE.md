@@ -1,11 +1,11 @@
 # Сборка
 
-## Программа для Windows и Linux
+## Программа для Windows
 
 ```bash
 (cd web && npm ci && npm run assets && npm run build)
 cd desktop && npm ci
-node pack.js win32        # или linux; результат в dist/app
+node pack.js win32        # результат в dist/app
 ISCC.exe /DAppVersion=2.0.0 desktop\setup.iss          # установщик, нужен Inno Setup 6
 node check.js ПРОГРАММА ПАПКА_СНИМКОВ [camera.mjpeg]   # запуск, 3D, полигон, камера, данные после перезапуска
 ```
@@ -45,9 +45,7 @@ scripts/build_linux.sh
 
 | Сборка | Проверено |
 | --- | --- |
-| Программа 2.0 | собирается и проверяется в `build.yml` в Windows Server и Ubuntu 22.04: установка, запуск, 3D, счёт с записи вместо камеры, удаление |
+| Программа 2.0 | собирается и проверяется в `build.yml` в Windows Server: установка, запуск, 3D, счёт с записи вместо камеры, удаление |
 | Лаборатория, Linux x86_64 | собрана и запущена без среды разработки: диагностика, демонстрация, разбор видео настоящей моделью, окно |
-| Windows x64 | собрана Python для Windows под Wine 11 в Linux; под Wine работают командная строка и окно, пройдены все экраны |
 | Windows x64 на настоящей Windows | собрана и проверена в GitHub Actions (`build.yml`): тесты, установщик, установка, запуск окна, удаление |
 | Установщик Inno Setup | собран в GitHub Actions и под Wine; установка и удаление проверены в настоящей Windows |
-| Android и iPhone | собраны и проверены в эмуляторе и симуляторе (`mobile.yml`), см. [WEB_ANDROID.md](WEB_ANDROID.md) |

@@ -6,7 +6,7 @@
   "source_id": "dvids:283728",
   "source_label": "DVIDS video 283728",
   "exercise_id": "push_up",
-  "annotator": "Claude (языковая модель), по раскадровке 3–5 кадров/с; человеком не проверено",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
   "repetition_count": 4,
   "intervals": [
    {

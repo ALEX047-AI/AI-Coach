@@ -87,7 +87,7 @@ jobs:
       - run: pytest -m "not real_model" -n auto --cov=ai_coach --cov-report=term --cov-report=xml
 
   web:
-    name: Веб-версия и Android
+    name: Сайт
     runs-on: ubuntu-24.04
     steps:
       - name: Код # actions/checkout не читает репозитории с хешами SHA-256
@@ -100,8 +100,6 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - uses: actions/setup-node@v4
         with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "21" }
       - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2 ffmpeg
       - run: pip install -c requirements.lock -e ".[dev]"
       - run: python scripts/export_web.py --golden web/tests/golden
@@ -114,10 +112,6 @@ jobs:
           npx playwright install --with-deps chromium webkit firefox
           python scripts/fixtures.py ../datasets/media/squat_548443.mp4 tests/fixtures ffmpeg
           xvfb-run -a npm run e2e
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.14.3" }
-      - working-directory: android
-        run: gradle lintDebug assembleDebug
 
   real-model:
     name: Настоящее распознавание (по запросу)

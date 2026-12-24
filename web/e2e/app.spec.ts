@@ -150,7 +150,7 @@ test("уход со страницы выключает камеру", async ({ 
 });
 
 test("разбор видеофайла совпадает с программой для компьютера", async ({ page, browserName }) => {
-  test.skip(browserName === "webkit", "в Linux у WebKit другой видеодекодер, Safari проверяется в симуляторе iPhone");
+  test.skip(browserName === "webkit", "в Linux у WebKit другой видеодекодер");
   const file = join(FIXTURES, "squat.webm");
   test.skip(!existsSync(file), "нет видеозаписи");
   if (browserName === "firefox") await nameGraphics(page);

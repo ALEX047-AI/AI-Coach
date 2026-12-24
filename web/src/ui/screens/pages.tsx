@@ -317,7 +317,7 @@ export function HelpScreen() {
       <Card title={t("Как начать")}><ol class="steps">{STEPS.map((s) => <li key={s}>{t(s)}</li>)}</ol></Card>
       <Card title={t("Что важно помнить")}><ul class="steps">{LIMITS.map((s) => <li key={s}>{t(s)}</li>)}</ul></Card>
       <Card title={t("О программе")}>
-        <p>AI-Coach {catalog.version}, {t("веб-версия")}. {t("Команда: Александр Сухарев, Артём Платонов")}</p>
+        <p>AI-Coach {catalog.version}, {t("веб-версия")}. {t("Команда: Сухарев Александр Алексеевич, Платонов Артём Ильич")}</p>
         <p class="small muted">MediaPipe Tasks Vision, Pose Landmarker: Apache-2.0 · Preact: MIT · Inter: SIL OFL 1.1</p>
       </Card>
     </Page>

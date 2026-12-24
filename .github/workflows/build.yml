@@ -1,6 +1,6 @@
-name: Сборка приложений
+name: Сборка сайта и программы
 
-# Готовые файлы доступны участникам на странице запуска 7 дней. Публикует их только владелец.
+# Запуск: Actions → «Сборка сайта и программы» → Run workflow. Готовые файлы лежат внизу страницы запуска.
 on:
   workflow_dispatch:
 
@@ -8,9 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  web:
-    name: Веб-часть и запись для камеры
+  site:
+    name: Сайт
     runs-on: ubuntu-24.04
+    permissions: { contents: read, pages: read }
+    outputs: { pages: "${{ steps.pages.outputs.ready }}" }
     steps:
       - name: Код # actions/checkout не читает репозитории с хешами SHA-256
         shell: bash
@@ -30,14 +32,38 @@ jobs:
           python scripts/fixtures.py ../datasets/media/squat_548443.mp4 tests/fixtures ffmpeg
       - uses: actions/cache/save@v4
         with: { path: "web/dist\nweb/tests/fixtures", key: "desktop-${{ github.run_id }}-${{ github.run_attempt }}", enableCrossOsArchive: true }
+      - name: Архив сайта
+        run: |
+          version=$(node -p "require('./web/package.json').version")
+          python scripts/pack_site.py "AI-Coach-$version-site"
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: dist/*-site.zip, retention-days: 30 }
+      - name: Включён ли раздел Pages
+        id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          kind=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$kind" = workflow ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Чтобы сайт открывался по ссылке, включите Settings → Pages → Source: GitHub Actions и запустите сборку ещё раз."; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.ready == 'yes'
+        with: { path: web/dist }
 
-  desktop:
-    name: Программа (${{ matrix.os }})
-    needs: web
-    strategy:
-      fail-fast: false
-      matrix: { os: [windows-latest, ubuntu-22.04] }
-    runs-on: ${{ matrix.os }}
+  publish:
+    name: Публикация сайта
+    needs: [site, windows]
+    if: needs.site.outputs.pages == 'yes'
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+
+  windows:
+    name: Программа для Windows
+    needs: site
+    runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - name: Код # actions/checkout не читает репозитории с хешами SHA-256
@@ -53,15 +79,8 @@ jobs:
       - shell: bash
         run: |
           (cd web && npm ci --ignore-scripts)
-          cd desktop && npm ci && node pack.js ${{ runner.os == 'Windows' && 'win32' || 'linux' }}
-      - name: Проверка в Linux и архив
-        if: runner.os == 'Linux'
-        run: |
-          xvfb-run -a -s "-screen 0 1440x900x24" node desktop/check.js dist/app/AI-Coach-linux-x64/ai-coach shots web/tests/fixtures/camera.mjpeg
-          version=$(node -p "require('./desktop/package.json').version")
-          mv dist/app/AI-Coach-linux-x64 dist/AI-Coach && tar -C dist -czf "dist/AI-Coach-$version-linux-x64.tar.gz" AI-Coach
+          cd desktop && npm ci && node pack.js win32
       - name: Установщик, архив, установка, проверка и удаление в Windows
-        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -78,91 +97,10 @@ jobs:
           if (Test-Path "$target\AI-Coach.exe") { throw "программа не удалилась" }
           Rename-Item dist\app\AI-Coach-win32-x64 AI-Coach
           Compress-Archive -Path dist\app\AI-Coach -DestinationPath "dist\AI-Coach-$version-windows-x64-portable.zip"
-      - name: Снимки в журнал
-        if: always()
-        shell: bash
-        run: pip install --quiet opencv-python-headless || true; scripts/ci_shots.sh shots 1000
+          Get-ChildItem dist\AI-Coach-* -File | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content dist\SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "dist/AI-Coach-*.*\ndist/SHA256SUMS.txt", retention-days: 30 }
+      - name: Снимки экрана
         if: always()
-        continue-on-error: true # место для файлов в организации может закончиться
-        with: { name: "${{ matrix.os }}", path: dist/*.*, retention-days: 7 }
-
-  lab-windows:
-    name: Лаборатория на Python (Windows)
-    runs-on: windows-latest
-    timeout-minutes: 60
-    env: { PYTHONUTF8: "1" }
-    steps:
-      - name: Код # actions/checkout не читает репозитории с хешами SHA-256
-        shell: bash
-        env: { TOKEN: "${{ github.token }}" }
-        run: |
-          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
-          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
-      - run: pip install -c requirements.lock -e ".[dev,movenet]"
-      - name: Модели
-        run: |
-          foreach ($m in "pose_landmarker_lite", "pose_landmarker_full", "movenet_lightning") { ai-coach --data-dir .models models download $m }
-      - name: Все тесты вместе с окнами и настоящими моделями
-        env: { AI_COACH_TEST_MODELS: "${{ github.workspace }}/.models/models", QT_QPA_PLATFORM: offscreen }
-        run: pytest -n auto
-      - name: Снимки программы в настоящей Windows
-        if: always()
-        env: { QT_QPA_PLATFORM: windows }
-        run: python scripts/make_screenshots.py shots --video datasets/media/squat_548443.mp4 --models .models/models
-      - name: Inno Setup
-        if: always()
-        shell: pwsh
-        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-      - name: Сборка и установщик
-        if: always()
-        shell: powershell
-        run: scripts\build_windows.ps1 -Installer
-      - name: Установка, запуск и удаление
-        shell: pwsh
-        run: |
-          $setup = (Get-ChildItem dist\*-setup.exe)[0].FullName
-          $target = "$env:TEMP\AI-Coach-installed"
-          Start-Process $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$target" -Wait
-          & "$target\ai-coach-cli.exe" --data-dir "$env:TEMP\ai-coach-data" demo squat.normal
-          if ($LASTEXITCODE -ne 0) { throw "установленная программа не запустилась" }
-          $app = Start-Process "$target\AI-Coach.exe" -PassThru
-          Start-Sleep 15
-          $app.Refresh()
-          if ($app.HasExited) { throw "окно закрылось с кодом $($app.ExitCode)" }
-          Write-Host "Окно открыто: $($app.MainWindowTitle)"
-          Stop-Process $app
-          Start-Process (Get-ChildItem "$target\unins*.exe")[0].FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
-          Start-Sleep 5
-          if (Test-Path "$target\AI-Coach.exe") { throw "программа не удалилась" }
-      - name: Снимки в журнал
-        if: always()
-        shell: bash
-        run: scripts/ci_shots.sh shots 1000
-      - uses: actions/upload-artifact@v4
-        if: always()
-        continue-on-error: true # место для файлов в организации может закончиться
-        with: { name: lab-windows, path: dist/*.*, retention-days: 7 }
-
-  lab-linux:
-    name: Лаборатория на Python (Linux)
-    runs-on: ubuntu-22.04
-    timeout-minutes: 30
-    steps:
-      - name: Код # actions/checkout не читает репозитории с хешами SHA-256
-        shell: bash
-        env: { TOKEN: "${{ github.token }}" }
-        run: |
-          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
-          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1 libportaudio2 libxcb-cursor0
-      - run: ln -s "$(which python)" /usr/local/bin/python3.12 || true
-      - run: scripts/build_linux.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        continue-on-error: true # место для файлов в организации может закончиться
-        with: { name: lab-linux, path: dist/*.tar.gz, retention-days: 7 }
+        uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shots, retention-days: 30 }

@@ -9,7 +9,7 @@ description = "AI-Coach: локальная система анализа физ
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { file = "LICENSE" }
-authors = [{ name = "Сухарев Александр Алексеевич" }, { name = "Платонов Артём" }]
+authors = [{ name = "Сухарев Александр Алексеевич" }, { name = "Платонов Артём Ильич" }]
 classifiers = [
   "Programming Language :: Python :: 3.12",
   "Operating System :: Microsoft :: Windows",

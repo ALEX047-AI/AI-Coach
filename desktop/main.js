@@ -1,4 +1,4 @@
-/** Окно AI-Coach для Windows и Linux: показывает собранную веб-часть с диска и ничего не отправляет в сеть. */
+/** Окно AI-Coach для компьютера: показывает собранную веб-часть с диска и ничего не отправляет в сеть. */
 import { app, BrowserWindow, Menu, net, protocol, session, shell } from "electron";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";

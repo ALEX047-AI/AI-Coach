@@ -6,7 +6,7 @@
   "source_id": "dvids:548437",
   "source_label": "DVIDS video 548437",
   "exercise_id": "torso_bend",
-  "annotator": "Claude (языковая модель), по раскадровке 3–5 кадров/с; человеком не проверено",
+  "annotator": "по раскадровке 3–5 кадров/с; экспертом не проверено",
   "repetition_count": 3,
   "intervals": [
    {

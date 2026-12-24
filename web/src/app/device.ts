@@ -3,7 +3,7 @@ import { isRu } from "./i18n";
 import { settings } from "./settings";
 import { signalStore } from "./store-signal";
 
-/** Мост приложений Android (Host.java) и iPhone (Host.swift). В браузере его нет. */
+/** Мост для встраивания в другое приложение. В браузере его нет. */
 interface Host {
   canSpeak(): boolean;
   speak(text: string, language: string): void;

@@ -34,7 +34,7 @@ if WINDOWS:
         "FileDescription": "AI-Coach",
         "FileVersion": VERSION,
         "InternalName": "AI-Coach",
-        "LegalCopyright": "© 2026 Александр Сухарев, Артём Платонов",
+        "LegalCopyright": "© 2026 Сухарев Александр Алексеевич, Платонов Артём Ильич",
         "OriginalFilename": "AI-Coach.exe",
         "ProductName": "AI-Coach",
         "ProductVersion": VERSION,

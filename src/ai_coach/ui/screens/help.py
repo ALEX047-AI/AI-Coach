@@ -57,7 +57,7 @@ class HelpScreen(Screen):
         logo.setPixmap(logo_pixmap(px(56)))
         titles = vbox(
             label(f"AI-Coach {__version__}", "h2"),
-            label(tr("Команда: Александр Сухарев, Артём Платонов"), "muted"),
+            label(tr("Команда: Сухарев Александр Алексеевич, Платонов Артём Ильич"), "muted"),
             spacing=2,
         )
         about.add(hbox(logo, titles, None, spacing=14))
