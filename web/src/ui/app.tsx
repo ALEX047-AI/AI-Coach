@@ -5,6 +5,8 @@ import { href, route } from "../app/router";
 import { settings } from "../app/settings";
 import { useStore } from "../app/store-signal";
 import { Button, Icon, Logo } from "./kit";
+import { ArenaScreen, CourseScreen } from "./screens/arena";
+import { RunScreen } from "./screens/run";
 import { HistoryScreen, SessionScreen } from "./screens/history";
 import { ExerciseScreen, ExercisesScreen, HelpScreen, HomeScreen, VideoScreen } from "./screens/pages";
 import { PlanScreen, PlansScreen } from "./screens/plans";
@@ -14,13 +16,14 @@ import { TrainScreen } from "./screens/train";
 const NAV: [string, string, string][] = [
   ["home", "Главная", "home"],
   ["train", "Тренировка", "live"],
+  ["arena", "Полигон", "arena"],
   ["exercises", "Упражнения", "body"],
-  ["plans", "Программы", "plan"],
+  ["plans", "План", "plan"],
+  ["history", "Прогресс", "chart"],
   ["video", "Видео", "film"],
-  ["history", "История", "history"],
   ["settings", "Настройки", "settings"],
 ];
-const PARENT: Record<string, string> = { exercise: "exercises", plan: "plans", session: "history", help: "settings" };
+const PARENT: Record<string, string> = { exercise: "exercises", plan: "plans", session: "history", help: "settings", course: "arena", run: "arena" };
 
 export function App() {
   const { page, id } = useStore(route);
@@ -32,7 +35,7 @@ export function App() {
       const theme = s.theme === "auto" ? (dark.matches ? "dark" : "light") : s.theme;
       document.documentElement.dataset.theme = theme;
       document.documentElement.lang = s.language;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0B1018" : "#EEF2F7");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#08090D" : "#F2F3F7");
     };
     apply();
     dark.addEventListener("change", apply);
@@ -66,6 +69,9 @@ function Screen({ page, id }: { page: string; id: string }) {
     case "video": return <VideoScreen id={id} />;
     case "history": return <HistoryScreen />;
     case "session": return <SessionScreen id={id} />;
+    case "arena": return <ArenaScreen />;
+    case "course": return <CourseScreen id={id} />;
+    case "run": return <RunScreen id={id} />;
     case "settings": return <SettingsScreen />;
     case "help": return <HelpScreen />;
     default: return <HomeScreen />;

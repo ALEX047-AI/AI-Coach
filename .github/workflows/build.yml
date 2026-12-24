@@ -8,8 +8,87 @@ permissions:
   contents: read
 
 jobs:
-  windows:
-    name: Windows
+  web:
+    name: Веб-часть и запись для камеры
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Код # actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - working-directory: web
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install numpy opencv-python-headless
+          npm ci && npm run assets && npm run build
+          python scripts/fixtures.py ../datasets/media/squat_548443.mp4 tests/fixtures ffmpeg
+      - uses: actions/cache/save@v4
+        with: { path: "web/dist\nweb/tests/fixtures", key: "desktop-${{ github.run_id }}-${{ github.run_attempt }}", enableCrossOsArchive: true }
+
+  desktop:
+    name: Программа (${{ matrix.os }})
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, ubuntu-22.04] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Код # actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
+      - uses: actions/cache/restore@v4
+        with: { path: "web/dist\nweb/tests/fixtures", key: "desktop-${{ github.run_id }}-${{ github.run_attempt }}", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - shell: bash
+        run: |
+          (cd web && npm ci --ignore-scripts)
+          cd desktop && npm ci && node pack.js ${{ runner.os == 'Windows' && 'win32' || 'linux' }}
+      - name: Проверка в Linux и архив
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a -s "-screen 0 1440x900x24" node desktop/check.js dist/app/AI-Coach-linux-x64/ai-coach shots web/tests/fixtures/camera.mjpeg
+          version=$(node -p "require('./desktop/package.json').version")
+          mv dist/app/AI-Coach-linux-x64 dist/AI-Coach && tar -C dist -czf "dist/AI-Coach-$version-linux-x64.tar.gz" AI-Coach
+      - name: Установщик, архив, установка, проверка и удаление в Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $version = node -p "require('./desktop/package.json').version"
+          & $iscc /Qp "/DAppVersion=$version" desktop\setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "установщик не собран" }
+          $target = "$env:TEMP\AI-Coach-installed"
+          Start-Process (Resolve-Path "dist\AI-Coach-$version-setup.exe") -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$target" -Wait
+          node desktop\check.js "$target\AI-Coach.exe" shots web\tests\fixtures\camera.mjpeg
+          if ($LASTEXITCODE -ne 0) { throw "проверка установленной программы не прошла" }
+          Start-Process (Get-ChildItem "$target\unins*.exe")[0].FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Test-Path "$target\AI-Coach.exe") { throw "программа не удалилась" }
+          Rename-Item dist\app\AI-Coach-win32-x64 AI-Coach
+          Compress-Archive -Path dist\app\AI-Coach -DestinationPath "dist\AI-Coach-$version-windows-x64-portable.zip"
+      - name: Снимки в журнал
+        if: always()
+        shell: bash
+        run: scripts/ci_shots.sh shots 1000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true # место для файлов в организации может закончиться
+        with: { name: "${{ matrix.os }}", path: dist/*.*, retention-days: 7 }
+
+  lab-windows:
+    name: Лаборатория на Python (Windows)
     runs-on: windows-latest
     timeout-minutes: 60
     env: { PYTHONUTF8: "1" }
@@ -65,10 +144,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true # место для файлов в организации может закончиться
-        with: { name: windows, path: dist/*.*, retention-days: 7 }
+        with: { name: lab-windows, path: dist/*.*, retention-days: 7 }
 
-  linux:
-    name: Linux
+  lab-linux:
+    name: Лаборатория на Python (Linux)
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
@@ -86,4 +165,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true # место для файлов в организации может закончиться
-        with: { name: linux, path: dist/*.tar.gz, retention-days: 7 }
+        with: { name: lab-linux, path: dist/*.tar.gz, retention-days: 7 }

@@ -1,9 +1,10 @@
-; Установщик Windows. Сборка: ISCC.exe packaging\ai-coach.iss (после scripts\build_windows.ps1)
-#define AppVersion "1.2.0"
+; Установщик исследовательской программы «Лаборатория» на Python. Основная программа собирается из desktop/.
+; Сборка: ISCC.exe packaging\ai-coach.iss (после scripts\build_windows.ps1)
+#define AppVersion "2.0.0"
 
 [Setup]
 AppId={{6E0B6C2C-6B0B-4B0A-9C61-0A1C0AC41000}
-AppName=AI-Coach
+AppName=AI-Coach Лаборатория
 AppVersion={#AppVersion}
 AppPublisher=Сухарев Александр Алексеевич
 DefaultDirName={autopf}\AI-Coach
@@ -18,7 +19,7 @@ LicenseFile=..\LICENSE
 SetupIconFile=ai-coach.ico
 UninstallDisplayIcon={app}\AI-Coach.exe
 OutputDir=..\dist
-OutputBaseFilename=AI-Coach-{#AppVersion}-setup
+OutputBaseFilename=AI-Coach-Lab-{#AppVersion}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

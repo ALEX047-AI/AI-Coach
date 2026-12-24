@@ -7,7 +7,10 @@ import { go, href } from "../../app/router";
 import { settings, update } from "../../app/settings";
 import { useStore } from "../../app/store-signal";
 import { Trainer } from "../../app/trainer";
-import { Button, Card, Empty, Figure, Icon, IconButton, Notice, Page, Select } from "../kit";
+import { Button, Card, Empty, Icon, IconButton, Notice, Page, Select, Switch } from "../kit";
+import { dayTitle } from "./plans";
+import { Twin, workColors } from "../twin";
+import { BodyView } from "../body-view";
 import { Attention, headline, isHold, Metrics, ShareButton } from "../result";
 
 const single = (id: string): Plan => ({
@@ -15,7 +18,7 @@ const single = (id: string): Plan => ({
   exercises: [{ exercise_id: id, sets: 1, reps: 1, hold_seconds: null, rest_seconds: 0 }],
 });
 
-const PROBLEMS: Record<string, [string, string]> = {
+export const PROBLEMS: Record<string, [string, string]> = {
   denied: ["Нет доступа к камере", "Разрешите камеру для этого приложения в настройках браузера или телефона и попробуйте снова."],
   missing: ["Камера не найдена", "Подключите камеру или посмотрите демонстрацию."],
   busy: ["Камера не отвечает", "Возможно, её использует другая программа. Закройте её и попробуйте снова."],
@@ -48,11 +51,9 @@ export function TrainScreen({ id }: { id: string }) {
   }
   const shown = plan ? getExercise(plan.exercises[0]!.exercise_id) : exercise;
   return (
-    <Page title={plan ? t(plan.title) : t("Тренировка")} subtitle={t("Камера считает повторения и подсказывает. Видео не покидает устройство.")} back={plan ? href("plans") : undefined}>
+    <Page title={plan ? (plan.origin === "week" ? dayTitle(plan) : t(plan.title)) : t("Тренировка")} subtitle={t("Камера считает повторения и подсказывает. Видео не покидает устройство.")} back={plan ? href("plans") : undefined}>
       <div class="split">
-        <Card>
-          <Figure exercise={shown} animated />
-        </Card>
+        <BodyView label={`${t("Трёхмерный показ упражнения")}: ${t(shown.name)}`} state={{ exercise: shown.id, colors: workColors(shown.id) }} options={{ zoom: false }} tools />
         <div class="stack">
           <Card>
             {!plan && <Select label={t("Упражнение")} value={exercise.id} options={[...EXERCISES.values()].map((e) => [e.id, t(e.name)])} onChange={(v) => setExercise(getExercise(v))} />}
@@ -62,6 +63,7 @@ export function TrainScreen({ id }: { id: string }) {
             <Button icon="play" wide onClick={() => begin(true)}>{t("Посмотреть демонстрацию")}</Button>
           </Card>
           <CameraChoice />
+          {!plan && <div class="row"><Button icon="plan" href={href("plans")}>{t("Мой план")}</Button><Button icon="arena" href={href("arena")}>{t("Полигон")}</Button></div>}
           <p class="small muted">{t("Подход начнётся сам, когда вас будет видно целиком. При боли прекратите упражнение.")}</p>
         </div>
       </div>
@@ -74,6 +76,7 @@ function CameraChoice() {
   return (
     <Card>
       <Select label={t("Камера")} value={s.facing} options={[["user", t("Передняя или веб-камера")], ["environment", t("Задняя")]]} onChange={(facing) => update({ facing })} />
+      <Switch label={t("Трёхмерный двойник")} note={t("Фигура рядом с изображением повторяет ваши движения. Глубина с одной камеры — оценка.")} checked={s.twin} onChange={(twin) => update({ twin })} />
     </Card>
   );
 }
@@ -103,6 +106,7 @@ function Session({ trainer, plan, onAgain, onExit }: { trainer: Trainer; plan: P
   return (
     <div class="stage" role="region" aria-label={t(exercise.name)}>
       <canvas ref={canvas} class={!trainer.demo && settings.value.facing === "user" ? "mirror" : ""} />
+      {trainer.demo ? <Twin trainer={trainer} exercise={s.exerciseId} /> : settings.value.twin && s.mode === "running" && <div class="twin"><Twin trainer={trainer} exercise={s.exerciseId} /></div>}
       <Overlay trainer={trainer} hold={exercise.kind === "hold"} onExit={onExit} />
     </div>
   );
@@ -160,7 +164,7 @@ function Overlay({ trainer, hold, onExit }: { trainer: Trainer; hold: boolean; o
   );
 }
 
-function Sound() {
+export function Sound() {
   const s = useStore(settings);
   return <IconButton icon={s.voice ? "volume" : "mute"} label={s.voice ? t("Выключить голос") : t("Включить голос")} onClick={() => update({ voice: !s.voice })} />;
 }

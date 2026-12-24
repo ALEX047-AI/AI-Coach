@@ -5,7 +5,7 @@ import type { SessionRecord } from "../core/session";
 import { clock, dateTime, t, value } from "./i18n";
 
 const [W, H, PAD] = [1080, 1350, 80];
-const COLOR = { bg: "#0B1018", panel: "#121B27", line: "#243246", text: "#F1F5F9", muted: "#94A3B8", accent: "#38BDF8", soft: "#143247", sport: "#A3E635" };
+const COLOR = { bg: "#08090D", panel: "#11131A", line: "#252936", text: "#F5F6FA", muted: "#A3A8BA", accent: "#A78BFF", soft: "#221E38", sport: "#C8FF4D" };
 
 const mean = (v: number[]): number | null => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 

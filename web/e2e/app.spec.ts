@@ -161,6 +161,9 @@ test("разбор видеофайла совпадает с программо
   await expect(page.locator(".metric", { hasText: "Повторения" })).toContainText("2");
   await page.getByRole("link", { name: "Открыть отчёт" }).click();
   await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Подход в 3D" })).toBeVisible();
+  await button(page, "Показать движение").click();
+  await expect.poll(async () => Number(await page.getByRole("slider", { name: "Время" }).inputValue())).toBeGreaterThan(0.2);
 });
 
 test("не видео: понятное сообщение", async ({ page }) => {
@@ -253,11 +256,111 @@ test("приложение для телефона: голос, файл и эк
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
 });
 
-const PAGES = ["home", "train", "exercises", "exercise/squat", "plans", "plan/new", "video", "history", "settings", "help"];
+test("стенд упражнения: разборка фигуры, выбор мышцы, скорость", async ({ page }) => {
+  await page.goto("#/exercise/squat");
+  await expect(page.locator(".gauge strong")).toContainText("°");
+  await button(page, "Разобрать").and(page.locator("button")).click();
+  await expect(button(page, "Собрать")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Разборка" })).toHaveValue("1");
+  await button(page, /Квадрицепсы/).click();
+  await expect(page.locator(".tag")).toHaveText("Квадрицепсы");
+  await expect(page.getByText("Разгибают ногу в колене.")).toBeVisible();
+  await button(page, /^Скорость/).click();
+  await expect(button(page, "Скорость: 0.25×")).toBeVisible();
+  await page.getByRole("slider", { name: "Движение" }).fill("0.5");
+  await expect(button(page, "Показать движение")).toBeVisible();
+});
+
+test("редактор полигона: снаряд, размер, отмена, проверка, сохранение, файл", async ({ page }) => {
+  await page.goto("#/course/new");
+  await expect(button(page, "Пройти")).toBeDisabled();
+  await page.locator(".palette").getByRole("button", { name: "Стенка" }).click();
+  await expect(button(page, "Пройти")).toBeEnabled();
+  const height = page.getByRole("slider", { name: "Высота" });
+  await height.fill("2.4");
+  await expect(height).toHaveAttribute("aria-valuetext", "2,4 м");
+  await button(page, "Отменить действие").click();
+  await expect(height).toHaveValue("1.5");
+  await button(page, "Вернуть действие").click();
+  await expect(height).toHaveValue("2.4");
+  await page.getByRole("slider", { name: "Место поперёк" }).fill("6");
+  await expect(page.getByText("Снаряд выходит за край площадки.")).toBeVisible();
+  await expect(button(page, "Пройти")).toBeDisabled();
+  await button(page, "Отменить действие").click();
+  await button(page, "Дублировать").click();
+  await expect(page.getByText("10 станций").or(page.getByText("2 станции"))).toBeVisible();
+  await page.keyboard.press("Delete");
+  await expect(page.getByText("1 станция")).toBeVisible();
+  await page.getByLabel("Название полигона").fill("Двор");
+  await button(page, "Сохранить").click();
+  await expect(page.getByText("Полигон сохранён на этом устройстве.")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), button(page, "Файл").click()]);
+  const text = readFileSync(await download.path(), "utf-8");
+  await page.goto("#/arena");
+  await expect(page.locator(".card", { hasText: "Двор" })).toBeVisible();
+  const load = (body: string) => page.locator("#course-file").setInputFiles({ name: "c.json", mimeType: "application/json", buffer: Buffer.from(body) });
+  await load(text.replace('"wall"', '"lava"'));
+  await expect(page.getByRole("alert")).toContainText("Это не файл полигона");
+  await load(text);
+  await expect(page.getByLabel("Название полигона")).toHaveValue("Двор");
+});
+
+test("перетаскивание снаряда по площадке меняет его место", async ({ page }) => {
+  test.skip(!(await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")))), "в этом браузере нет WebGL");
+  await page.goto("#/course/new");
+  await page.locator(".palette").getByRole("button", { name: "Тумба" }).click();
+  await button(page, "Вид сверху").click();
+  await page.waitForTimeout(1500);
+  const box = (await page.locator(".yard canvas").boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2 - 26];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 40, { steps: 4 });
+  await page.mouse.move(x + 60, y + 60, { steps: 4 });
+  await page.mouse.up();
+  const place = async () => [await page.getByRole("slider", { name: "Место поперёк" }).inputValue(), await page.getByRole("slider", { name: "Место вдоль" }).inputValue()].map(Number);
+  await expect.poll(async () => (await place()).some((v) => v !== 0)).toBe(true);
+  await button(page, "Отменить действие").click();
+  await expect.poll(place).toEqual([0, 0]);
+});
+
+test("прохождение полигона: бег, станции со счётом, финиш, запись в прогрессе", async ({ page }) => {
+  const item = (id: string, kind: string, z: number, changes = {}) => ({ id, kind, x: 0, z, turn: 0, w: 1.6, h: 0.06, d: 1.6, count: 1, color: "#C8FF4D", exercise: null, goal: 0, ...changes });
+  const gate = { w: 2.4, h: 2.6, d: 0.3 };
+  const course = {
+    id: "e2e", title: "Проба", width: 6, length: 12, surface: "wood", light: "hall", fence: false, laps: 1, speed: 6, updated: "2026-12-24T00:00:00.000Z",
+    items: [item("a", "start", -5, gate), item("b", "platform", -2, { exercise: "squat", goal: 1 }), item("c", "platform", 2, { exercise: "jumping_jack", goal: 2 }), item("d", "finish", 5, gate)],
+  };
+  await page.goto("#/arena");
+  await page.locator("#course-file").setInputFiles({ name: "c.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ schema: "ai-coach/course", course })) });
+  await expect(page.getByLabel("Название полигона")).toHaveValue("Проба");
+  await button(page, "Пройти").click();
+  await button(page, "Посмотреть демонстрацию").click();
+  await expect(page.getByText("станция 2/2")).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole("heading", { name: "Полигон пройден" })).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator(".metric", { hasText: "Станции" })).toContainText("2/2");
+  await page.goto("#/history");
+  await expect(page.getByRole("link", { name: /Проба.*Демонстрация/ })).toBeVisible();
+  await expect(page.getByText("Достижения: 0/9")).toBeVisible();
+});
+
+test("личный план: составляется, виден на главной, запускается", async ({ page }) => {
+  await page.goto("#/plans");
+  await page.getByRole("slider", { name: "Дней в неделю" }).fill("4");
+  await button(page, "Составить план").click();
+  await expect(page.getByRole("heading", { name: /^День \d$/ })).toHaveCount(4);
+  await page.goto("#/home");
+  await expect(page.getByRole("heading", { name: "По плану: День 1" })).toBeVisible();
+  await page.getByRole("link", { name: "Запустить" }).click();
+  await expect(page.getByRole("heading", { name: "День 1" })).toBeVisible();
+});
+
+const PAGES = ["home", "train", "arena", "course/ready-obstacles", "course/new", "run/ready-room", "exercises", "exercise/squat", "plans", "plan/new", "video", "history", "settings", "help"];
 for (const [theme, language, width] of [["dark", "ru", 320], ["light", "ru", 390], ["light", "en", 1280], ["dark", "en", 768]] as const) {
   test(`доступность и вёрстка: ${theme}, ${language}, ${width}`, async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem("ai-coach.settings", s), JSON.stringify({ theme, language }));
     await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" }); // контраст измеряется у готового цвета, а не посреди перехода
     for (const name of PAGES) {
       await page.goto(`#/${name}`);
       await expect(page.locator("h1")).toBeVisible();

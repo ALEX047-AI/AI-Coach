@@ -41,11 +41,23 @@ final class AppTests: XCTestCase {
         try await press("Завершить")
         try await wait("document.querySelector('h1')?.textContent === 'Подход завершён'", 10)
         try await shot("05-result")
-        try await open("history", "История")
-        try await wait("document.body.innerText.includes('синтетические данные')", 10)
+        try await open("history", "Прогресс")
+        try await wait("document.body.innerText.includes('Демонстрация')", 10)
         try await shot("06-history")
         try await open("home", "Главная")
         try await shot("09-home-again")
+    }
+
+    func testBodyAndArenaAreDrawn() async throws {
+        try await open("exercise/squat", "Приседания")
+        try await wait("document.querySelector('.gauge strong')?.textContent.includes('°')", 60)
+        try await press("Разобрать")
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        try await shot("10-body")
+        try await open("course/ready-obstacles", "Полоса препятствий")
+        try await wait("[...document.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Пройти' && !b.disabled)", 30)
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        try await shot("11-arena")
     }
 
     /// В симуляторе камеры нет: приложение должно сказать об этом, а не зависнуть.

@@ -19,7 +19,8 @@ def test_all_builds_have_the_same_version() -> None:
     major, minor, patch = (int(n) for n in __version__.split("."))
     assert found("pyproject.toml", r'(?m)^version = "(.+)"') == {__version__}
     assert found("packaging/ai-coach.iss", r'#define AppVersion "(.+)"') == {__version__}
-    assert json.loads((ROOT / "web/package.json").read_text(encoding="utf-8"))["version"] == __version__
+    for package in ("web/package.json", "desktop/package.json"):
+        assert json.loads((ROOT / package).read_text(encoding="utf-8"))["version"] == __version__
     assert json.loads((ROOT / "web/src/generated/catalog.json").read_text(encoding="utf-8"))["version"] == __version__
     project = "ios/AICoach.xcodeproj/project.pbxproj"
     assert found(project, r"MARKETING_VERSION = ([\d.]+);") == {__version__}

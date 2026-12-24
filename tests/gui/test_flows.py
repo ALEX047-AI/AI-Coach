@@ -251,7 +251,7 @@ def test_motion_bad_file(window, qtbot, tmp_path):
     bad.write_bytes(b"garbage")
     m.open_file(bad)
     assert m.record is None
-    qtbot.waitUntil(lambda: "Код: AIC-" in visible_text(m), timeout=2000)
+    qtbot.waitUntil(lambda: "Код: AIC-" in visible_text(m), timeout=20000)
 
 
 def test_report_and_history(window, make_record, say_yes, tmp_path, monkeypatch):

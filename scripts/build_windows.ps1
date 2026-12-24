@@ -1,4 +1,4 @@
-﻿# Сборка AI-Coach для Windows 10/11 x64.
+﻿# Сборка исследовательской программы AI-Coach (Python) для Windows 10/11 x64.
 # Запуск из корня проекта:  powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 # Параметр -Installer дополнительно собирает установщик (нужен Inno Setup 6).
 param([switch]$Installer)
@@ -23,7 +23,7 @@ Step "Проверка: отчёт" { & dist\AI-Coach\ai-coach-cli.exe --data-di
 Remove-Item -Recurse -Force $data
 
 $version = (Select-String -Path src\ai_coach\__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
-$zip = "dist\AI-Coach-$version-windows-x64-portable.zip"
+$zip = "dist\AI-Coach-Lab-$version-windows-x64-portable.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path dist\AI-Coach -DestinationPath $zip
 if ($Installer) {

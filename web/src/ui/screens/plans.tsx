@@ -1,17 +1,78 @@
 import { useEffect, useState } from "preact/hooks";
 import { catalog, EXERCISES, getExercise, type Plan, type PlanItem } from "../../core/catalog";
-import { deletePlan, plans as loadPlans, savePlan, validPlan } from "../../app/db";
+import type { SessionRecord } from "../../core/session";
+import { deletePlan, plans as loadPlans, savePlan, sessions, validPlan } from "../../app/db";
+import { GOALS, harder, LEVELS, makeWeek, planMinutes, WISH, type Wish } from "../../app/generator";
 import { plural, t } from "../../app/i18n";
 import { go, href } from "../../app/router";
-import { Button, Card, Confirm, IconButton, Notice, Page } from "../kit";
+import { Button, Card, Confirm, IconButton, Notice, Page, Select, Slider } from "../kit";
 
 const goal = (e: PlanItem): string => `${e.sets} × ${e.hold_seconds !== null ? `${e.hold_seconds} ${t("с")}` : e.reps}`;
+
+/** Дни личного плана хранятся с русским названием и показываются на языке приложения. */
+export const dayTitle = (p: Plan): string => (p.origin === "week" ? `${t("День")} ${p.id.slice(5)}` : p.title);
+
+function Week({ days, rows, onChange }: { days: Plan[]; rows: SessionRecord[]; onChange: () => void }) {
+  const [wish, setWish] = useState<Wish>(WISH);
+  const [open, setOpen] = useState(!days.length);
+  const [failed, setFailed] = useState(false);
+  const store = async (plans: Plan[], clean: boolean): Promise<void> => {
+    try {
+      if (clean) for (const p of days) await deletePlan(p.id);
+      for (const p of plans) await savePlan(p);
+      setOpen(false);
+      onChange();
+    } catch {
+      setFailed(true);
+    }
+  };
+  const options = <T extends string>(all: Record<T, string>): [T, string][] => (Object.entries(all) as [T, string][]).map(([k, v]) => [k, t(v)]);
+  const next = days.map((p) => harder(p, rows));
+  return (
+    <>
+      <div class="row"><h2 class="grow">{t("Личный план")}</h2>{days.length > 0 && !open && <Button icon="refresh" onClick={() => setOpen(true)}>{t("Составить заново")}</Button>}</div>
+      {failed && <Notice kind="error">{t("Браузер не дал сохранить программу.")}</Notice>}
+      {open && (
+        <Card>
+          <div class="split">
+            <Select label={t("Цель")} value={wish.goal} options={options(GOALS)} onChange={(goal) => setWish({ ...wish, goal })} />
+            <Select label={t("Опыт")} value={wish.level} options={options(LEVELS)} onChange={(level) => setWish({ ...wish, level })} />
+            <Slider label={t("Дней в неделю")} value={wish.days} min={2} max={6} step={1} onChange={(d) => setWish({ ...wish, days: d })} />
+            <Slider label={t("Минут за раз")} value={wish.minutes} min={10} max={45} step={5} onChange={(m) => setWish({ ...wish, minutes: m })} />
+          </div>
+          <div class="row"><Button kind="primary" icon="spark" onClick={() => void store(makeWeek(wish), true)}>{t("Составить план")}</Button>{days.length > 0 && <Button onClick={() => setOpen(false)}>{t("Отменить")}</Button>}</div>
+          <p class="small muted">{t("План составляется по простым правилам и не учитывает здоровье. Если есть ограничения, посоветуйтесь с врачом или тренером.")}</p>
+        </Card>
+      )}
+      {next.some(Boolean) && <Notice kind="ok" action={<Button icon="up" onClick={() => void store(next.filter((p) => p !== null), false)}>{t("Увеличить")}</Button>}>{t("Последние подходы выполнены полностью. Можно немного увеличить цель.")}</Notice>}
+      {days.length > 0 && (
+        <div class="grid wide">
+          {days.map((p) => (
+            <Card key={p.id}>
+              <div class="row nowrap"><h3 class="grow">{dayTitle(p)}</h3><span class="muted small">≈ {planMinutes(p)} {t("мин")}</span></div>
+              <ul class="plain">{p.exercises.map((e, i) => <li key={i}>{t(getExercise(e.exercise_id).name)}<b>{goal(e)}</b></li>)}</ul>
+              <div class="row push"><Button kind="primary" icon="play" href={href("train", `plan-${p.id}`)}>{t("Запустить")}</Button><Button icon="edit" href={href("plan", p.id)}>{t("Изменить")}</Button></div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 export function PlansScreen() {
   const [mine, setMine] = useState<Plan[]>([]);
   const [asking, setAsking] = useState<Plan | null>(null);
-  const load = (): void => void loadPlans().then(setMine, () => setMine([]));
-  useEffect(load, []);
+  const [week, setWeek] = useState<Plan[] | null>(null);
+  const [rows, setRows] = useState<SessionRecord[]>([]);
+  const load = (): void => void loadPlans().then((all) => {
+    setMine(all.filter((p) => p.origin !== "week"));
+    setWeek(all.filter((p) => p.origin === "week"));
+  }, () => setWeek([]));
+  useEffect(() => {
+    load();
+    void sessions().then(setRows, () => undefined);
+  }, []);
   const card = (p: Plan, own: boolean) => {
     const sets = p.exercises.reduce((n, e) => n + e.sets, 0);
     return (
@@ -29,8 +90,10 @@ export function PlansScreen() {
     );
   };
   return (
-    <Page title={t("Программы")} actions={<Button icon="add" href={href("plan", "new")}>{t("Создать")}</Button>}>
-      {mine.length > 0 && <><h2>{t("Мои программы")}</h2><div class="grid wide">{mine.map((p) => card(p, true))}</div><h2>{t("Готовые примеры")}</h2></>}
+    <Page title={t("План")} actions={<Button icon="add" href={href("plan", "new")}>{t("Своя программа")}</Button>}>
+      {week && <Week key={week.length} days={week} rows={rows} onChange={load} />}
+      {mine.length > 0 && <><h2>{t("Мои программы")}</h2><div class="grid wide">{mine.map((p) => card(p, true))}</div></>}
+      <h2>{t("Готовые примеры")}</h2>
       <div class="grid wide">{catalog.plans.map((p) => card(p, false))}</div>
       {asking && <Confirm title={t("Удалить программу?")} text={t("Выполненные тренировки останутся в истории.")} action={t("Удалить")} onNo={() => setAsking(null)} onYes={() => void deletePlan(asking.id).then(() => { setAsking(null); load(); })} />}
     </Page>

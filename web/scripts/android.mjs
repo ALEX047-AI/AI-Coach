@@ -47,9 +47,20 @@ await shot("03-demo");
 await press("Завершить");
 await expect(page.locator("h1")).toHaveText("Подход завершён");
 await shot("04-result");
-await open("history", "История");
-await expect(page.getByText(/синтетические данные/)).toBeVisible();
+await open("history", "Прогресс");
+await expect(page.getByText("Демонстрация").first()).toBeVisible();
 await shot("05-history");
+
+// Трёхмерная часть: фигура разбирается, полигон открывается в редакторе.
+await open("exercise/squat", "Приседания");
+await expect(page.locator(".gauge strong")).toContainText("°", { timeout: 60_000 });
+await press("Разобрать");
+await page.waitForTimeout(2500);
+await shot("05-body");
+await open("course/ready-obstacles", "Полоса препятствий");
+await expect(page.getByRole("button", { name: "Пройти" })).toBeEnabled();
+await page.waitForTimeout(2500);
+await shot("05-arena");
 
 // Камера: система отдала кадры, модель внутри приложения их обработала и назвала состояние наблюдения.
 await open("train/squat", "Тренировка");

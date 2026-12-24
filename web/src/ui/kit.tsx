@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { catalog, type Exercise } from "../core/catalog";
 import { EDGES, LM } from "../core/pose";
 import { t } from "../app/i18n";
+import { ICONS } from "./icons";
 import { DEMO_SIZE, demoBox, demoDuration, demoPose } from "../app/sources";
 
 export function Icon({ name, size = 22 }: { name: string; size?: number }) {
@@ -10,7 +11,7 @@ export function Icon({ name, size = 22 }: { name: string; size?: number }) {
     <svg
       width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: catalog.icons[name] ?? "" }}
+      dangerouslySetInnerHTML={{ __html: catalog.icons[name] ?? ICONS[name] ?? "" }}
     />
   );
 }
@@ -42,14 +43,14 @@ export const IconButton = ({ icon, label, onClick, disabled }: { icon: string; l
   <button type="button" class="icon-btn" aria-label={label} title={label} onClick={onClick} disabled={disabled}><Icon name={icon} /></button>
 );
 
-export function Page({ title, subtitle, back, phoneBack, actions, children }: {
-  title: string; subtitle?: string; back?: string; phoneBack?: string; actions?: ComponentChildren; children: ComponentChildren;
+export function Page({ title, subtitle, back, phoneBack, actions, wide, children }: {
+  title: string; subtitle?: string; back?: string; phoneBack?: string; actions?: ComponentChildren; wide?: boolean; children: ComponentChildren;
 }) {
   useEffect(() => {
     document.title = `${title} — AI-Coach`;
   }, [title]);
   return (
-    <main class="page" id="main" tabIndex={-1}>
+    <main class={`page ${wide ? "full" : ""}`} id="main" tabIndex={-1}>
       <header class="page-head">
         {(back ?? phoneBack) && <a class={`icon-btn ${back ? "" : "phone"}`} href={back ?? phoneBack} aria-label={t("Назад")}><Icon name="back" /></a>}
         <div class="grow"><h1>{title}</h1>{subtitle && <p class="muted">{subtitle}</p>}</div>
@@ -167,3 +168,15 @@ export function Figure({ exercise, animated }: { exercise: Exercise; animated?: 
   );
 }
 
+
+export function Slider({ label, value, min, max, step, text, onChange, onDone }: {
+  label: string; value: number; min: number; max: number; step: number; text?: string; onChange: (v: number) => void; onDone?: () => void;
+}) {
+  return (
+    <label class="slider">
+      <span>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={value} style={{ "--part": `${((value - min) / (max - min || 1)) * 100}%` }} aria-valuetext={text} onInput={(e) => onChange(Number(e.currentTarget.value))} onChange={onDone} />
+      <span aria-hidden="true">{text ?? value}</span>
+    </label>
+  );
+}

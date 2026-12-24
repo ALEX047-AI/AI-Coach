@@ -12,6 +12,8 @@ export interface Settings {
   /** Тренировочных дней в неделю, 0 — без цели. */
   weekGoal: number;
   welcomed: boolean;
+  /** Трёхмерный двойник рядом с изображением камеры. */
+  twin: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -24,6 +26,7 @@ export const DEFAULTS: Settings = {
   autoFinish: true,
   weekGoal: 3,
   welcomed: false,
+  twin: true,
 };
 const KEY = "ai-coach.settings";
 

@@ -1,4 +1,5 @@
 /** Разбор видеофайла. Файл читается с устройства и никуда не отправляется. */
+import { type Motion, Tape } from "./motion";
 import { getExercise } from "../core/catalog";
 import { AnalysisSession, type AnalysisFrame, type SessionRecord } from "../core/session";
 import { createDetector, NoGraphics } from "./detector";
@@ -45,7 +46,7 @@ export async function analyzeVideo(
   canvas: HTMLCanvasElement,
   signal: AbortSignal,
   onProgress: (p: VideoProgress) => void,
-): Promise<SessionRecord> {
+): Promise<{ record: SessionRecord; motion: Motion | null }> {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = video.playsInline = true;
@@ -65,6 +66,7 @@ export async function analyzeVideo(
     });
     const length = Number.isFinite(video.duration) ? video.duration : await realDuration(video, signal);
     const session = new AnalysisSession(getExercise(exerciseId));
+    const tape = new Tape();
     const [w, h] = [video.videoWidth, video.videoHeight];
     if (!w || !h) throw new VideoError("format");
     for (let i = 0; i / MAX_FPS < length; i++) {
@@ -85,6 +87,7 @@ export async function analyzeVideo(
         throw new VideoError(e instanceof NoGraphics ? "graphics" : "model");
       }
       const frame = session.process(pose);
+      tape.add(t, pose.world);
       drawPose(c, frame.pose, w, h);
       onProgress({ part: Math.min(1, t / length), frame });
       if (i % 5 === 0) await new Promise((r) => setTimeout(r)); // экран успевает обновиться
@@ -92,7 +95,8 @@ export async function analyzeVideo(
     session.finish();
     detector.close();
     if (session.duration < 1) throw new VideoError("empty");
-    return session.toRecord({ origin: "video", detector: detector.name, model_id: model, source_label: file.name });
+    const record = session.toRecord({ origin: "video", detector: detector.name, model_id: model, source_label: file.name });
+    return { record, motion: tape.toMotion(record.id) };
   } finally {
     video.removeAttribute("src");
     video.load();

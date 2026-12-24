@@ -67,8 +67,10 @@ export async function createDetector(model: string): Promise<Detector> {
       }
       const points = new Map();
       result.landmarks[0]?.forEach((p, i) => points.set(i, { x: p.x, y: p.y, confidence: p.visibility ?? null }));
+      const body = result.worldLandmarks[0];
+      const world = body && Float32Array.from(body.flatMap((p) => [p.x, p.y, p.z]));
       result.close?.();
-      return { t, width, height, points };
+      return { t, width, height, points, ...(world ? { world } : {}) };
     },
     close() {
       last = -Infinity;

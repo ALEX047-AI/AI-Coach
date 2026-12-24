@@ -102,7 +102,7 @@ export function watchDevice(): void {
     installer.set(e as InstallEvent);
   });
   addEventListener("appinstalled", () => installer.set(null));
-  if (host || !import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (host || !location.protocol.startsWith("http") || !import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   let reload = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (reload) location.reload();

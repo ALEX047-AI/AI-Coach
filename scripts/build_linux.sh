@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сборка AI-Coach для Linux x86_64. Запуск из любого каталога: scripts/build_linux.sh
+# Сборка исследовательской программы AI-Coach (Python) для Linux x86_64. Запуск из любого каталога: scripts/build_linux.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,5 +15,5 @@ dist/AI-Coach/ai-coach-cli --data-dir "$data" demo squat.normal --save
 dist/AI-Coach/ai-coach-cli --data-dir "$data" export last --format html -o "$data/report.html"
 
 version=$("$py" -c "import ai_coach; print(ai_coach.__version__)")
-tar -C dist -czf "dist/AI-Coach-$version-linux-x86_64.tar.gz" AI-Coach
-(cd dist && sha256sum "AI-Coach-$version-linux-x86_64.tar.gz")
+tar -C dist -czf "dist/AI-Coach-Lab-$version-linux-x86_64.tar.gz" AI-Coach
+(cd dist && sha256sum "AI-Coach-Lab-$version-linux-x86_64.tar.gz")

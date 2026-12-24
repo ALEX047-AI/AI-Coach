@@ -17,6 +17,8 @@ export class Runner {
   constructor(
     plan: Plan,
     private readonly countdownS: number,
+    /** Отсчёт перед первым подходом, если он другой. */
+    private firstS: number = countdownS,
   ) {
     this.sets = plan.exercises.flatMap((item) => Array.from({ length: item.sets }, (_, i) => ({ item, index: i + 1 })));
     if (!this.sets.length) throw new Error("пустая программа");
@@ -40,7 +42,7 @@ export class Runner {
 
   startCountdown(now: number): void {
     this.stage = "countdown";
-    this.until = now + this.countdownS;
+    this.until = now + (this.at ? this.countdownS : this.firstS);
   }
 
   remaining(now: number): number | null {

@@ -8,13 +8,14 @@ import { MeasurementEngine } from "../core/measure";
 import { ObservationAssessor } from "../core/quality";
 import { AnalysisSession, type SessionRecord } from "../core/session";
 import { createDetector, type Detector, NoGraphics } from "./detector";
-import { saveSession } from "./db";
+import { saveMotion, saveSession } from "./db";
 import { buzz, keepAwake, keepData, say, unlockVoice } from "./device";
 import { drawPose, fitCanvas } from "./draw";
 import { plural, t } from "./i18n";
+import { Tape, type World } from "./motion";
 import { Runner, type Stage } from "./runner";
 import { settings } from "./settings";
-import { CameraError, type CameraProblem, DEMO_SIZE, demoBox, demoPose, openCamera } from "./sources";
+import { CameraError, type CameraProblem, openCamera } from "./sources";
 import { signalStore } from "./store-signal";
 
 const AUTO_FINISH_S = 3;
@@ -62,25 +63,36 @@ export class Trainer {
   private goneSince: number | null = null;
   private demoTime = 0;
   private demoLast = 0;
+  private demoFrame: ((id: string, t: number) => PoseFrame) | null = null;
   private lastFrame = -1;
   private times: number[] = [];
   private spoken = 0;
   private tipUntil = 0;
+  private canvas: HTMLCanvasElement | null = null;
+  private tape = new Tape();
+  /** Объёмные точки последнего кадра: их показывает трёхмерный двойник. */
+  world: { t: number; points: World } | null = null;
 
   constructor(
     private readonly plan: Plan,
     /** Свободный подход не имеет цели и завершается пользователем или уходом из кадра. */
     readonly free: boolean,
     readonly demo: boolean,
-    private canvas: HTMLCanvasElement | null = null,
+    /** Отсчёт: на полигоне его заменяет бег до снаряда. */
+    private readonly wait: { countdown?: number; first?: number } = {},
   ) {
-    this.runner = new Runner(plan, settings.value.countdown);
+    this.runner = this.fresh();
     this.state = signalStore<TrainerState>({
       mode: "loading", problem: null, stage: "check", paused: false, exerciseId: plan.exercises[0]!.exercise_id,
       setIndex: 1, sets: 1, goal: null, nextId: null, left: null, count: 0, hold: 0, incomplete: 0, phase: "setup",
       progress: 0, status: null, detail: [], message: null, fps: 0, results: [], unsaved: false,
     });
     this.lookAt();
+  }
+
+  private fresh(): Runner {
+    const usual = this.wait.countdown ?? settings.value.countdown;
+    return new Runner(this.plan, usual, this.wait.first ?? usual);
   }
 
   attach(canvas: HTMLCanvasElement | null): void {
@@ -130,10 +142,12 @@ export class Trainer {
     } catch (e) {
       return this.fail(e instanceof CameraError ? e.reason : "failed");
     }
+    if (this.demo) this.demoFrame = (await import("../three/demo")).demoFrame;
     if (this.released) return this.release();
     this.demoTime = 0;
     this.demoLast = performance.now() / 1000;
     this.freeScreen = await keepAwake();
+    this.lastTick = performance.now() / 1000;
     this.patch({ mode: "running" });
     this.timer = window.setInterval(() => this.tick(), 100);
     const loop = (): void => {
@@ -154,7 +168,7 @@ export class Trainer {
   async retry(): Promise<void> {
     if (this.runner.stage === "active" || this.runner.stage === "countdown") {
       const done = this.state.value.results;
-      this.runner = new Runner(this.plan, settings.value.countdown);
+      this.runner = this.fresh();
       this.patch({ results: done });
       this.lookAt();
     }
@@ -167,13 +181,13 @@ export class Trainer {
       if (this.video.readyState < 2 || this.video.currentTime === this.lastFrame) return;
       this.lastFrame = this.video.currentTime;
     }
-    const size = this.demo ? DEMO_SIZE : { width: this.video.videoWidth, height: this.video.videoHeight };
+    const size = { width: this.video.videoWidth, height: this.video.videoHeight };
     let pose: PoseFrame;
     if (this.demo) {
       // Медленный телефон показывает демонстрацию медленнее, а не пропускает её движения.
       this.demoTime += Math.min(now - this.demoLast, 1 / 15);
       this.demoLast = now;
-      pose = demoPose(this.exercise.id, this.demoTime);
+      pose = this.demoFrame!(this.exercise.id, this.demoTime);
     }
     else {
       try {
@@ -184,6 +198,7 @@ export class Trainer {
       }
     }
     pose = { ...pose, t: now };
+    if (pose.world) this.world = { t: now, points: pose.world };
     this.times.push(now);
     while (now - this.times[0]! > 1) this.times.shift();
     this.paint(pose, size);
@@ -198,20 +213,16 @@ export class Trainer {
     drawPose(c, pose, width, height);
   }
 
-  /** Схема занимает свободную середину экрана: на телефоне кадр 16:9 был бы слишком мелким. */
+  /** Плоская схема под трёхмерной фигурой: видна, если браузер не даёт WebGL. */
   private paintDemo(canvas: HTMLCanvasElement, pose: PoseFrame): void {
     const [w, h] = [canvas.clientWidth * devicePixelRatio, canvas.clientHeight * devicePixelRatio];
     const c = fitCanvas(canvas, Math.round(w), Math.round(h));
-    const b = demoBox(this.exercise.id);
-    const scale = Math.min((w * 0.84) / b.w, (h * 0.54) / b.h);
-    const floor = h * 0.68;
+    const scale = Math.min(w / 0.8, h * 0.8);
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = "#0B1018";
+    c.fillStyle = "#08090D";
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#243246";
-    c.fillRect(0, floor + scale * 0.02, w, Math.max(2, scale * 0.004));
-    c.setTransform(1, 0, 0, 1, w / 2 - (b.x + b.w / 2) * scale, floor - (b.y + b.h) * scale);
-    drawPose(c, pose, (scale * DEMO_SIZE.width) / DEMO_SIZE.height, scale);
+    c.setTransform(1, 0, 0, 1, w / 2 - (scale * pose.width) / pose.height / 2, h * 0.7 - 0.93 * scale);
+    drawPose(c, pose, (scale * pose.width) / pose.height, scale);
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -224,6 +235,7 @@ export class Trainer {
       return;
     }
     const f = this.session.process(pose);
+    this.tape.add(now, pose.world);
     const message = f.messages[0] ?? null;
     if (message) this.tipUntil = now + TIP_S;
     this.patch({
@@ -263,6 +275,8 @@ export class Trainer {
     const r = this.runner;
     const before = r.stage;
     const shown = this.state.value.left;
+    if (!r.paused && (r.completed > 0 || r.stage !== "check")) this.elapsed += Math.min(1, now - this.lastTick);
+    this.lastTick = now;
     r.tick(now);
     const left = r.remaining(now);
     if (r.stage !== before) {
@@ -275,6 +289,7 @@ export class Trainer {
 
   private beginSet(): void {
     this.session = new AnalysisSession(this.exercise);
+    this.tape = new Tape();
     this.spoken = 0;
     this.goneSince = null;
     this.demoTime = 0;
@@ -300,13 +315,23 @@ export class Trainer {
     });
     this.patch({ results: [...this.state.value.results, record] });
     if (!this.demo) keepData();
+    const motion = this.tape.toMotion(record.id);
+    if (motion) saveMotion(motion).catch((e: unknown) => console.warn(e)); // без записи отчёт остаётся полным, нет только 3D-просмотра
     saveSession(record).catch((e: unknown) => {
       console.error(e);
       this.patch({ unsaved: true });
     });
   }
 
+  /** Подходы, законченные до цели: в рекорды полигона они не идут. */
+  short = 0;
+  private countShort(): void {
+    const { count, hold } = this.state.value;
+    if (!this.free && !this.runner.reached(count, hold)) this.short += 1;
+  }
+
   completeSet(): void {
+    this.countShort();
     this.collect();
     this.runner.completeSet(performance.now() / 1000);
     if (this.runner.stage === "done") this.end();
@@ -315,6 +340,11 @@ export class Trainer {
       else this.lookAt();
       this.patch({ stage: this.runner.stage, nextId: this.runner.next?.item.exercise_id ?? null });
     }
+  }
+
+  /** Сколько подходов уже закончено. */
+  get completed(): number {
+    return this.runner.completed;
   }
 
   skip(): void {
@@ -337,10 +367,25 @@ export class Trainer {
   /** Досрочное завершение: выполненная часть подхода сохраняется. */
   finish(): void {
     if (this.runner.stage === "active") {
+      this.countShort();
       this.collect();
       this.runner.completed += 1;
     }
     this.end();
+  }
+
+  /** Упражнение сейчас выполняется: фигура повторяет движение, иначе стоит. */
+  get moving(): boolean {
+    return this.runner.stage === "active" && !this.runner.paused;
+  }
+
+  /** Время тренировки без пауз и без ожидания человека перед первым подходом. */
+  elapsed = 0;
+  private lastTick = 0;
+
+  /** Время с начала упражнения в демонстрации. */
+  get demoClock(): number {
+    return this.demoTime;
   }
 
   get done(): { completed: number; planned: number } {

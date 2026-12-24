@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-coach"
-version = "1.2.0"
+version = "2.0.0"
 description = "AI-Coach: локальная система анализа физических упражнений по видео и сопровождения самостоятельных тренировок"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

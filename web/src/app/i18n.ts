@@ -36,3 +36,4 @@ export function value(v: number | null, unit: Unit | null): string {
 }
 
 export const percent = (part: number): string => `${Math.round(part * 100)}%`;
+export const decimal = (v: number): string => (isRu() ? String(v).replace(".", ",") : String(v));

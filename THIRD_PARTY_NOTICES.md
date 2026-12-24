@@ -1,6 +1,6 @@
 # Сторонние компоненты
 
-Версии относятся к окружению, в котором проверялась версия 1.2.0. Полные тексты лицензий лежат в каталогах
+Версии относятся к окружению, в котором проверялась версия 2.0.0. Полные тексты лицензий лежат в каталогах
 `*.dist-info` установленных пакетов; в готовой сборке это `_internal/*.dist-info`.
 
 | Компонент | Версия | Лицензия | Назначение |
@@ -18,15 +18,18 @@
 | AI Edge LiteRT (необязательно) | 2.5.0 | Apache-2.0 | запуск MoveNet для сравнения |
 | Inter | 4 | SIL Open Font License 1.1 | шрифт интерфейса, текст в `resources/fonts/OFL.txt` |
 
-## Веб-версия и Android
+## Веб-версия, программа для Windows и Linux, Android и iPhone
 
 | Компонент | Версия | Лицензия | Назначение |
 | --- | --- | --- | --- |
 | MediaPipe Tasks Vision | 1.5.0 | Apache-2.0 | распознавание позы в браузере, текст в `vision/MEDIAPIPE_LICENSE.txt` |
 | Preact | 11.3.0 | MIT | интерфейс |
+| three.js | 0.188.0 | MIT | трёхмерная графика |
+| Electron (в нём Chromium и Node.js) | 45.8.2 | MIT и другие, полный список в `LICENSES.chromium.html` | окно программы для Windows и Linux |
+| MakeHuman: сетка тела, скелет, веса и цели | данные из `makehuman/data` | CC0 1.0 | основа трёхмерной фигуры `body.bin`; код MakeHuman не используется |
 | AndroidX WebKit | 1.18.0 | Apache-2.0 | открытие файлов приложения в WebView |
 
-TypeScript, Vite, Vitest, Playwright и axe-core нужны только для сборки и проверок.
+TypeScript, Vite, Vitest, Playwright, axe-core и @electron/packager нужны только для сборки и проверок.
 
 ## Модели
 

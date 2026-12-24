@@ -26,6 +26,8 @@ export interface PoseFrame {
   points: Map<number, Landmark>;
   width: number;
   height: number;
+  /** Объёмные точки в метрах для трёхмерной фигуры. В измерениях не участвуют. */
+  world?: ArrayLike<number>;
 }
 
 export const confidence = (p: Landmark): number => p.confidence ?? 1;
